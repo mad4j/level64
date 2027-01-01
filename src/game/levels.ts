@@ -132,10 +132,10 @@ export function difficulty(level: number): Difficulty {
   // The curve is tuned over 42 steps and stretched to cover the whole game.
   const step = 1 + ((level - 1) * 41) / (TOTAL_LEVELS - 1);
   return {
-    speed: 1.12 + step * 0.009,
+    speed: 1.35 + step * 0.011,
     fireInterval: Math.max(0.4, 1.7 - step * 0.032),
     maxEnemyBullets: Math.min(8, 2 + Math.floor(step / 6)),
-    bulletSpeed: 84 + step * 1.3,
+    bulletSpeed: 100 + step * 1.55,
     maxDivers: 1 + Math.floor(step / 13),
   };
 }

@@ -63,9 +63,21 @@ describe('score board', () => {
     expect(board.qualifies(0)).toBe(false);
   });
 
+  it('divides by ten the scores saved with the old scale, only once', () => {
+    const storage = memoryStorage({ 'level64.scores': '[{"name":"OLD","score":5000,"level":7}]' });
+    const board = new ScoreBoard(storeFor(storage));
+    expect(board.best()).toBe(500);
+
+    board.add({ name: 'NEW', score: 900, level: 9 });
+    expect(board.list().map((entry) => entry.score)).toEqual([900, 500]);
+
+    board.reset();
+    expect(board.list()).toEqual([]);
+  });
+
   it('keeps scores saved when levels were called rounds', () => {
     const board = new ScoreBoard(
-      storeFor(memoryStorage({ 'level64.scores': '[{"name":"OLD","score":500,"round":7}]' })),
+      storeFor(memoryStorage({ 'level64.scores': '[{"name":"OLD","score":5000,"round":7}]' })),
     );
     expect(board.list()).toEqual([{ name: 'OLD', score: 500, level: 7 }]);
 
