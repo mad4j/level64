@@ -90,7 +90,7 @@ export class Renderer {
 
   /** The hand-drawn look of the white & grey mode. Text drawn afterwards stays sharp. */
   private applySketch(): void {
-    if (this.mono) this.sketch.apply(this.ctx, this.scale, this.time);
+    if (this.mono) this.sketch.apply(this.ctx, this.scale);
   }
 
   private drawWorld(world: World, hiScore: number): void {

@@ -94,6 +94,30 @@ test('links to the repository from the title screen', async ({ page }) => {
   await expect(link).toHaveAttribute('target', '_blank');
 });
 
+test('hides a wizard mode that leaves no trace in the progress', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('./');
+  const app = page.locator('#app');
+  const version = page.locator('.version');
+  for (let tap = 0; tap < 5; tap++) await version.click();
+  await expect(app).toHaveAttribute('data-screen', 'wizard');
+
+  await page.getByRole('button', { name: '64', exact: true }).click();
+  await expect(app).toHaveAttribute('data-level', '64');
+  expect(await page.evaluate(() => localStorage.getItem('level64.progress'))).toBeNull();
+
+  await page.locator('#btn-pause').click();
+  await page.getByRole('button', { name: 'Quit to title' }).click();
+  for (let tap = 0; tap < 5; tap++) await version.click();
+  await page
+    .getByRole('button', { name: /^Bonus/ })
+    .first()
+    .click();
+  await expect(app).toHaveAttribute('data-screen', 'playing');
+
+  expect(errors).toEqual([]);
+});
+
 test('navigates the options with the keyboard, sliders included', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Options' }).click();

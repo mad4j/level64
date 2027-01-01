@@ -101,15 +101,16 @@ export class World {
     return this.tribute !== null;
   }
 
-  newGame(startLevel = 1): void {
+  /** `bonus` starts from that tribute level instead, which is followed by `startLevel + 1`. */
+  newGame(startLevel = 1, bonus: number | null = null): void {
     this.inventory = new Inventory();
     this.totalStats = emptyStats();
     this.firstLevel = startLevel;
-    this.tributesPlayed = 0;
+    this.tributesPlayed = bonus === null ? 0 : bonus + 1;
     this.events = [];
     this.player.x = PLAYER.spawnX;
     this.player.y = PLAYER.spawnY;
-    this.startLevel(startLevel);
+    this.startLevel(startLevel, bonus === null ? null : TRIBUTES[bonus]);
   }
 
   startLevel(level: number, tribute: LevelDef | null = null): void {

@@ -10,7 +10,7 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
 
 - 64 livelli: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 8 livelli e il
   boss finale _Overlord_.
-- In ogni livello, tranne i warp, cade una gemma: raccolte 6 si gioca un livello bonus di tributo
+- In ogni livello, tranne i warp, cade una gemma: raccolte 5 si gioca un livello bonus di tributo
   ai classici arcade (Space Invaders, Galaga, Centipede, Pac-Man), fuori dal conteggio dei 64:
   difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
   azzerano quando l'astronave viene distrutta.
@@ -75,6 +75,12 @@ tests/
   unit/     Vitest: regole, generazione dei livelli, salvataggi
   e2e/      Playwright: avvio, pausa, opzioni, offline
 ```
+
+### Modalità wizard
+
+Per i test: nella schermata titolo tocca (o clicca) 5 volte il numero di versione. Si può partire da
+qualsiasi livello, bonus compresi; queste partite non entrano in classifica né aggiornano il livello
+raggiunto.
 
 La simulazione (`game/`) non conosce grafica né audio: emette eventi che l'app traduce in effetti.
 Per questo i test possono giocare tutti i 64 livelli senza browser.

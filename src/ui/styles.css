@@ -378,6 +378,19 @@ input[type='range'] {
   accent-color: var(--magenta);
 }
 
+.levels {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.levels .btn {
+  font-size: 9px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 0;
+}
+
 .scores {
   list-style: none;
   counter-reset: rank;

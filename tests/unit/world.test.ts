@@ -177,7 +177,7 @@ describe('World', () => {
     expect(noGem()).toBe(true);
   });
 
-  it('plays a tribute level every 6 gems without numbering it', () => {
+  it('plays a tribute level every 5 gems without numbering it', () => {
     const world = new World({ seed: 2, invulnerable: true });
     world.newGame();
     runUntil(world, () => world.phase === 'playing');
@@ -198,6 +198,18 @@ describe('World', () => {
         bonus: false,
       });
     }
+  });
+
+  it('can start from any bonus level, then goes on with the game', () => {
+    TRIBUTES.forEach((tribute, i) => {
+      const world = new World({ seed: 1 });
+      world.newGame(1, i);
+      expect({ bonus: world.bonus, def: world.def }).toEqual({ bonus: true, def: tribute });
+      runUntil(world, () => world.phase === 'playing');
+      world.update(STEP, { ...idle, selfDestruct: true });
+      runUntil(world, () => !world.bonus);
+      expect({ level: world.level, bonus: world.bonus }).toEqual({ level: 2, bonus: false });
+    });
   });
 
   it('plays no tribute after a warp without enough gems', () => {

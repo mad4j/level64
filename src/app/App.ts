@@ -38,6 +38,8 @@ export class App {
   private screen: ScreenId = 'title';
   private history: ScreenId[] = [];
   private recordPending = false;
+  /** Test runs from the hidden level selector leave no trace in scores and progress. */
+  private wizard = false;
 
   constructor() {
     const stage = query('#stage');
@@ -150,7 +152,7 @@ export class App {
     switch (event.type) {
       case 'levelStart':
         this.root.dataset.level = String(event.level);
-        this.scores.recordLevel(event.level);
+        if (!this.wizard) this.scores.recordLevel(event.level);
         this.music.play(this.trackFor(event.kind));
         break;
       case 'playerDeath':
@@ -175,16 +177,17 @@ export class App {
   }
 
   private finish(screen: 'over' | 'victory'): void {
-    this.recordPending = this.scores.qualifies(this.world.inventory.score);
+    this.recordPending = !this.wizard && this.scores.qualifies(this.world.inventory.score);
     this.show(screen);
   }
 
-  private play(level: number): void {
+  private play(level: number, bonus: number | null = null, wizard = false): void {
+    this.wizard = wizard;
     this.synth.unlock();
     this.renderer.reset();
     this.input.reset();
     this.history = [];
-    this.world.newGame(level);
+    this.world.newGame(level, bonus);
     this.show('playing');
     for (const event of this.world.drainEvents()) this.handle(event);
   }
@@ -256,6 +259,9 @@ export class App {
       isRecord: () => this.recordPending,
       play: (level) => {
         this.play(level);
+      },
+      playWizard: (level, bonus) => {
+        this.play(level, bonus, true);
       },
       resume: () => {
         this.resume();

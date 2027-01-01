@@ -39,13 +39,14 @@ const en = {
   'options.resetDone': 'Data erased',
   'help.goal': 'Clear 64 levels. Every 8th level is a warp tunnel: do not touch the walls.',
   'help.tribute':
-    'A gem falls in every level but warps. Catch 6 for a bonus level: one life, points only, no ship is lost. Losing your ship loses your gems.',
+    'A gem falls in every level but warps. Catch 5 for a bonus level: one life, points only, no ship is lost. Losing your ship loses your gems.',
   'help.touch':
     'Touch: drag anywhere to fly. Tap PHASOR (or two fingers) to vaporise an enemy. With auto fire off, hold FIRE.',
   'help.keys':
     'Keys: arrows/WASD move, Space/Z fire, X/Shift phasor, P pause, M mute, Backspace self-destruct.',
   'help.pad': 'Gamepad: stick move, A fire, B/X phasor, Start pause.',
   'help.bonus': 'A phasor charge for each level you finish; an extra ship every 15000 points.',
+  'wizard.title': 'Wizard mode',
   'install.ios': 'On iPhone and iPad: Share, then “Add to Home Screen”.',
   'hud.level': 'LEVEL {n}',
   'hud.bonus': 'BONUS LEVEL',
@@ -115,13 +116,14 @@ const it: Record<MessageKey, string> = {
   'options.resetDone': 'Dati azzerati',
   'help.goal': 'Supera 64 livelli. Ogni ottavo livello è un tunnel warp: non toccare le pareti.',
   'help.tribute':
-    'In ogni livello non warp cade una gemma. Con 6 si gioca un livello bonus: una sola vita, solo punti, nessuna nave persa. Se la nave esplode, perdi le gemme.',
+    'In ogni livello non warp cade una gemma. Con 5 si gioca un livello bonus: una sola vita, solo punti, nessuna nave persa. Se la nave esplode, perdi le gemme.',
   'help.touch':
     'Touch: trascina ovunque per volare. Tocca PHASOR (o due dita) per disintegrare un nemico. Senza fuoco automatico, tieni premuto FUOCO.',
   'help.keys':
     'Tasti: frecce/WASD muovi, Spazio/Z spara, X/Shift phasor, P pausa, M muto, Backspace autodistruzione.',
   'help.pad': 'Gamepad: stick muovi, A spara, B/X phasor, Start pausa.',
   'help.bonus': 'Una carica phasor per ogni livello finito; una nave extra ogni 15000 punti.',
+  'wizard.title': 'Modo wizard',
   'install.ios': 'Su iPhone e iPad: Condividi, poi “Aggiungi a Home”.',
   'hud.level': 'LIVELLO {n}',
   'hud.bonus': 'LIVELLO BONUS',

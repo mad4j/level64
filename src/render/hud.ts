@@ -51,7 +51,9 @@ export class Hud {
 
     for (let i = 0; i < inventory.phasors; i++) this.drawBolt(ctx, 5 + i * 5.5, 9.5);
     for (let i = 0; i < RULES.gemsPerBonus; i++) {
-      drawGem(ctx, 68 + i * 7, 12.5, 2.8, i < inventory.gems);
+      // Centred under the high score.
+      const x = CENTER + (i - (RULES.gemsPerBonus - 1) / 2) * 7;
+      drawGem(ctx, x, 12.5, 2.8, i < inventory.gems);
     }
     const icon = this.sprites.get('shipIcon', 0, PLAYER_COLORS);
     for (let i = 0; i < inventory.spareShips; i++) {
