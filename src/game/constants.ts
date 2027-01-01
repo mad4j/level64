@@ -90,6 +90,21 @@ export const GEM = {
   maxDelay: 6,
 } as const;
 
+const LIFE_COLUMNS = 24;
+const LIFE_PITCH = 7;
+
+/** The grid of the Game of Life bonus level. */
+export const LIFE = {
+  columns: LIFE_COLUMNS,
+  rows: 22,
+  pitch: LIFE_PITCH,
+  /** Centre of the first cell. */
+  left: (WORLD_WIDTH - (LIFE_COLUMNS - 1) * LIFE_PITCH) / 2,
+  top: FIELD.top + 12,
+  /** Seconds between two generations. */
+  generation: 1.2,
+} as const;
+
 /** Mushrooms standing between the ship and the enemies of some levels. */
 export const OBSTACLE = {
   halfW: 3,

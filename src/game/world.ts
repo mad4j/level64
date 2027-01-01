@@ -4,6 +4,7 @@ import { aimedShot, canShoot, planAttack } from './attacks';
 import {
   FIELD,
   GEM,
+  LIFE,
   OBSTACLE,
   PLAYER,
   RULES,
@@ -17,6 +18,7 @@ import { createEnemy } from './enemies';
 import { formationSlots } from './formations';
 import { Inventory } from './inventory';
 import { difficulty, levelDef, TRIBUTES, type Difficulty } from './levels';
+import { nextGeneration, seedColony } from './life';
 import { initMovement, moveEnemy, placeFalling, type MovementContext } from './movement';
 import { NEON, SPECIES } from './species';
 import type {
@@ -113,6 +115,7 @@ export class World {
   private minionTimer = 0;
   private turretTimer = 0;
   private approachTimer = 0;
+  private generationTimer = 0;
   private volley = 0;
 
   constructor(options: WorldOptions = {}) {
@@ -204,6 +207,11 @@ export class World {
       }
       case 'trench':
         this.startTrench(def);
+        break;
+      case 'life':
+        this.generationTimer = LIFE.generation;
+        for (const cell of seedColony()) this.spawnCell(def.species, cell);
+        this.sortCells();
         break;
     }
     this.emit({ type: 'levelStart', level, kind: def.kind });
@@ -312,6 +320,34 @@ export class World {
       initMovement(enemy, 'fall', this.rng, def.diagonal);
       placeFalling(enemy, this.rng, FIELD.bottom - FIELD.top);
     }
+  }
+
+  private spawnCell(species: Enemy['species'], cell: number): Enemy {
+    const x = LIFE.left + (cell % LIFE.columns) * LIFE.pitch;
+    const y = LIFE.top + Math.floor(cell / LIFE.columns) * LIFE.pitch;
+    const enemy = this.spawn(species, x, y, cell);
+    enemy.palette = 0;
+    return enemy;
+  }
+
+  /** Lowest cells first, so that a shot hits the one it reaches first. */
+  private sortCells(): void {
+    this.enemies.sort((a, b) => b.index - a.index);
+  }
+
+  /** Every so often the whole colony moves on to its next generation. */
+  private evolve(dt: number, species: Enemy['species']): void {
+    this.generationTimer -= dt;
+    if (this.generationTimer > 0) return;
+    this.generationTimer = LIFE.generation;
+    const alive = new Set(this.enemies.map((e) => e.index));
+    const next = nextGeneration(alive);
+    this.enemies = this.enemies.filter((e) => next.has(e.index));
+    for (const e of this.enemies) e.palette = 0;
+    for (const cell of next) {
+      if (!alive.has(cell)) this.spawnCell(species, cell).palette = 1;
+    }
+    this.sortCells();
   }
 
   private startTrench(def: Extract<LevelDef, { kind: 'trench' }>): void {
@@ -460,6 +496,7 @@ export class World {
       return;
     }
     this.updateAttacks(dt);
+    if (def.kind === 'life') this.evolve(dt, def.species);
     if (def.kind === 'survival') {
       this.survivalLeft = Math.max(0, this.survivalLeft - dt);
     }

@@ -784,4 +784,17 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     points: 600,
     hp: 2,
   },
+  cells: {
+    name: 'GAME OF LIFE',
+    sprite: 'cell',
+    // Survivors, then newborns.
+    palettes: [
+      [green, white],
+      [yellow, white],
+    ],
+    movement: 'still',
+    attack: 'random',
+    points: 200,
+    hp: 1,
+  },
 };
