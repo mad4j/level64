@@ -65,6 +65,28 @@ test('switches to the white and grey mode and remembers it', async ({ page }) =>
   await expect(page.locator('html')).toHaveClass('mono');
 });
 
+test('resets the stored data after a confirmation', async ({ page }) => {
+  await page.goto('./');
+  await page.evaluate(() => {
+    localStorage.setItem('level64.scores', '[{"name":"ABC","score":500,"level":2}]');
+    localStorage.setItem('level64.progress', '9');
+  });
+  await page.getByRole('button', { name: 'Options' }).click();
+  await page.locator('[data-option="mono"]').click();
+
+  const reset = page.locator('[data-option="reset"]');
+  await reset.click();
+  await expect(page.locator('html')).toHaveClass('mono');
+  await reset.click();
+  await expect(reset).toHaveText('Data erased');
+  await expect(page.locator('html')).not.toHaveClass('mono');
+  const keys = await page.evaluate(() => [
+    localStorage.getItem('level64.scores'),
+    localStorage.getItem('level64.progress'),
+  ]);
+  expect(keys).toEqual([null, null]);
+});
+
 test('links to the repository from the title screen', async ({ page }) => {
   await page.goto('./');
   const link = page.getByRole('link', { name: 'https://github.com/mad4j/level64' });

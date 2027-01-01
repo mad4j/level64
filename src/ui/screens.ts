@@ -29,6 +29,8 @@ export interface ScreenContext {
   back: () => void;
   saveScore: (name: string) => void;
   change: (settings: Partial<Settings>) => void;
+  /** Erases high scores and progress, and restores the default settings. */
+  resetData: () => void;
 }
 
 const REPOSITORY_URL = 'https://github.com/mad4j/level64';
@@ -158,8 +160,28 @@ const options: Builder = (ctx) => {
         'toggle',
       ),
     ),
+    resetButton(ctx),
     button(t('menu.back'), ctx.back, 'primary'),
   );
+};
+
+/** Erasing cannot be undone, so it takes a second press to confirm. */
+const resetButton = (ctx: ScreenContext): HTMLButtonElement => {
+  let armed = false;
+  const control = button(ctx.t('options.reset'), () => {
+    if (!armed) {
+      armed = true;
+      control.textContent = ctx.t('options.resetConfirm');
+      control.classList.add('accent');
+      return;
+    }
+    ctx.resetData();
+    // The screen has been rebuilt: report on the new button.
+    const fresh = document.querySelector('[data-option="reset"]');
+    if (fresh) fresh.textContent = ctx.t('options.resetDone');
+  });
+  control.dataset.option = 'reset';
+  return control;
 };
 
 const help: Builder = (ctx) =>

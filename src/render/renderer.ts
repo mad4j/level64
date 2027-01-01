@@ -6,6 +6,7 @@ import type { Translate } from '../i18n';
 import { Background } from './background';
 import { Effects } from './effects';
 import { Hud } from './hud';
+import { Sketch } from './sketch';
 import { SpriteCache } from './spriteCache';
 import { drawSprite, WorldView } from './worldView';
 
@@ -20,6 +21,8 @@ export class Renderer {
   private readonly effects: Effects;
   private readonly view: WorldView;
   private readonly hud: Hud;
+  private readonly sketch = new Sketch();
+  private mono = false;
   private scale = 1;
   private time = 0;
 
@@ -51,6 +54,7 @@ export class Renderer {
   }
 
   setMono(mono: boolean): void {
+    this.mono = mono;
     this.sprites.setMono(mono);
   }
 
@@ -77,10 +81,21 @@ export class Renderer {
     this.view.update(dt);
     this.effects.update(dt);
 
-    if (!world) {
+    if (world) this.drawWorld(world, hiScore);
+    else {
       this.drawTitle();
-      return;
+      this.applySketch();
     }
+  }
+
+  /** The hand-drawn look of the white & grey mode. Text drawn afterwards stays sharp. */
+  private applySketch(): void {
+    if (this.mono) this.sketch.apply(this.ctx, this.scale, this.time);
+  }
+
+  private drawWorld(world: World, hiScore: number): void {
+    const { ctx, scale } = this;
+    const warping = world.warp != null && world.phase !== 'intro';
 
     const sector = Math.floor((world.level - 1) / WARP_EVERY);
     const [sx, sy] = this.effects.offset();
@@ -90,6 +105,8 @@ export class Renderer {
     this.view.draw(ctx, world, scale);
     this.effects.draw(ctx);
     ctx.restore();
+    this.hud.drawFrame(ctx);
+    this.applySketch();
     this.hud.draw(ctx, world, hiScore, scale);
   }
 

@@ -632,6 +632,7 @@ export class World {
     this.enemyShots = [];
     this.shrapnel = [];
     this.bursts = [];
+    this.inventory.gems = 0;
     if (this.bonus || !this.inventory.loseShip()) {
       p.alive = false;
       this.phase = 'dying';

@@ -2,6 +2,7 @@
 export interface KeyValueStore {
   read(key: string): unknown;
   write(key: string, value: unknown): void;
+  remove(key: string): void;
 }
 
 export function createStore(storage: () => Storage = () => window.localStorage): KeyValueStore {
@@ -19,6 +20,13 @@ export function createStore(storage: () => Storage = () => window.localStorage):
         storage().setItem(key, JSON.stringify(value));
       } catch {
         // Persistence is optional: the game keeps working without it.
+      }
+    },
+    remove(key) {
+      try {
+        storage().removeItem(key);
+      } catch {
+        // As above.
       }
     },
   };

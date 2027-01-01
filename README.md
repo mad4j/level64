@@ -12,12 +12,14 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   boss finale _Overlord_.
 - In ogni livello, tranne i warp, cade una gemma: raccolte 6 si gioca un livello bonus di tributo
   ai classici arcade (Space Invaders, Galaga, Centipede, Pac-Man), fuori dal conteggio dei 64:
-  difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti.
+  difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
+  azzerano quando l'astronave viene distrutta.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica a ogni
   nuovo livello).
 - Nave e carica extra ogni 15000 punti; classifica locale e ripresa dal settore raggiunto.
 - Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
-- Dalle opzioni: modalità a sfondo bianco e toni di grigio.
+- Dalle opzioni: modalità a sfondo bianco e toni di grigio con effetto disegno a mano, e
+  azzeramento dei dati salvati (classifica, livello raggiunto e impostazioni).
 - Funziona offline una volta caricato.
 
 ## Comandi
