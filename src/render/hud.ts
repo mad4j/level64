@@ -143,6 +143,7 @@ export class Hud {
         if (world.bonus) line(this.t('hud.bonusHint'), 178, 6, NEON.green);
         if (def.kind === 'boss') line(this.t('hud.boss'), 178, 6, NEON.red);
         if (def.kind === 'trench') line(this.t('hud.trenchHint'), 190, 6, NEON.red);
+        if (def.kind === 'life') line(this.t('hud.lifeHint'), 190, 6, NEON.red);
       }
       if (level === 1 && this.touch) line(this.t('hud.drag'), 206, 5, NEON.cyan);
     } else if (phase === 'clear') {

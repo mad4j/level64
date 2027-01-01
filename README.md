@@ -12,7 +12,8 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   boss finale _Overlord_.
 - In ogni livello, tranne i warp, cade una gemma: raccolte 5 si gioca un livello bonus scelto a
   caso, fuori dal conteggio dei 64: un tributo ai classici arcade (Space Invaders, Galaga,
-  Centipede, Pac-Man, Asteroids) oppure _Iron Trench_, omaggio alle battaglie spaziali del cinema.
+  Centipede, Pac-Man, Asteroids), _Game of Life_, omaggio all'automa di John Conway, oppure
+  _Iron Trench_, omaggio alle battaglie spaziali del cinema.
   È difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
   azzerano quando l'astronave viene distrutta. In Centipede i funghi fermano i colpi finché non
   vengono abbattuti e i segmenti si staccano rotolando verso l'astronave.
@@ -21,6 +22,9 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   in formazione, quello centrale leggermente più avanti, e restano nel terzo inferiore dello
   schermo; ogni tanto uno tenta di avvicinarsi e poi torna al suo posto. I colpi dell'astronave
   vanno solo in avanti: gli intercettori si eliminano con il phasor.
+- _Game of Life_: i nemici sono le cellule di una colonia che ogni 1,2 secondi passa alla
+  generazione successiva secondo le regole di Conway (alianti, lampeggiatori, una pulsar e forme
+  stabili). Si vince quando non resta nessuna cellula viva.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica per ogni
   livello finito).
 - Nave extra ogni 15000 punti. Navi di scorta e cariche phasor arrivano al massimo a 7: una nave

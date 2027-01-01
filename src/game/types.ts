@@ -24,6 +24,7 @@ export type MovementId =
   | 'chase'
   | 'pursue'
   | 'mounted'
+  | 'still'
   | 'boss';
 
 export type AttackId =
@@ -99,7 +100,8 @@ export type SpeciesId =
   | 'pebbles'
   | 'reactor'
   | 'interceptors'
-  | 'turrets';
+  | 'turrets'
+  | 'cells';
 
 export interface Species {
   readonly name: string;
@@ -137,7 +139,9 @@ export type LevelDef =
   | { readonly kind: 'warp'; readonly tier: number }
   | { readonly kind: 'boss'; readonly species: SpeciesId }
   /** A run along a scrolling channel, ending at a target that has to be destroyed. */
-  | { readonly kind: 'trench'; readonly species: SpeciesId; readonly seconds: number };
+  | { readonly kind: 'trench'; readonly species: SpeciesId; readonly seconds: number }
+  /** A colony of cells which evolves by the rules of Conway's Game of Life. */
+  | { readonly kind: 'life'; readonly species: SpeciesId };
 
 export interface Enemy {
   id: number;

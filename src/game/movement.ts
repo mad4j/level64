@@ -392,6 +392,10 @@ const MOVERS: Record<MovementId, Mover> = {
     e.y = Math.min(e.homeY, e.y + TRENCH.speed * dt);
   },
 
+  still() {
+    // Cells never move: the colony changes by births and deaths.
+  },
+
   boss(e, { speed }) {
     const t = e.age * speed;
     e.x = CENTER + Math.sin(t * 0.55) * 66 * ramp(e.age);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   FIELD,
+  LIFE,
   OBSTACLE,
   PLAYER,
   RULES,
@@ -11,6 +12,7 @@ import {
   WORLD_WIDTH,
 } from '../../src/game/constants';
 import { TRIBUTES } from '../../src/game/levels';
+import { nextGeneration, seedColony } from '../../src/game/life';
 import { SPECIES } from '../../src/game/species';
 import type { Enemy, InputFrame } from '../../src/game/types';
 import { World } from '../../src/game/world';
@@ -526,5 +528,44 @@ describe('trench bonus level', () => {
     );
     expect(cleared).toBe(true);
     expect(world.enemies).toHaveLength(0);
+  });
+});
+
+describe('game of life bonus level', () => {
+  const at = (column: number, row: number): number => row * LIFE.columns + column;
+
+  const colony = (): World => {
+    const world = new World({ seed: 1, invulnerable: true });
+    world.newGame(
+      1,
+      TRIBUTES.findIndex((def) => def.kind === 'life'),
+    );
+    runUntil(world, () => world.phase === 'playing');
+    return world;
+  };
+
+  const cells = (world: World): Set<number> => new Set(world.enemies.map((e) => e.index));
+
+  it('follows the rules of Conway, without wrapping around the edges', () => {
+    const across = new Set([at(4, 5), at(5, 5), at(6, 5)]);
+    const down = new Set([at(5, 4), at(5, 5), at(5, 6)]);
+    expect(nextGeneration(across)).toEqual(down);
+    expect(nextGeneration(down)).toEqual(across);
+    const edge = new Set([at(0, 4), at(0, 5), at(0, 6)]);
+    expect(nextGeneration(edge)).toEqual(new Set([at(0, 5), at(1, 5)]));
+  });
+
+  it('moves on to the next generation at a steady pace', () => {
+    const world = colony();
+    expect(cells(world)).toEqual(new Set(seedColony()));
+    for (let t = 0; t < LIFE.generation + STEP; t += STEP) world.update(STEP, idle);
+    expect(cells(world)).toEqual(nextGeneration(new Set(seedColony())));
+  });
+
+  it('never dies out by itself', () => {
+    const world = colony();
+    for (let t = 0; t < 120; t += STEP) world.update(STEP, idle);
+    expect(world.phase).toBe('playing');
+    expect(world.enemies.length).toBeGreaterThan(0);
   });
 });
