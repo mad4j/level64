@@ -21,7 +21,7 @@ const en = {
   'over.level': 'Level',
   'over.accuracy': 'Accuracy',
   'victory.title': 'Victory!',
-  'victory.text': 'The Overlord is gone. All 42 levels are yours.',
+  'victory.text': 'The Overlord is gone. All 64 levels are yours.',
   'scores.empty': 'No scores yet. Be the first!',
   'options.sound': 'Sound effects',
   'options.music': 'Music',
@@ -33,7 +33,7 @@ const en = {
   'options.language': 'Language',
   'options.on': 'On',
   'options.off': 'Off',
-  'help.goal': 'Clear 42 levels. Every 4th level is a warp tunnel: do not touch the walls.',
+  'help.goal': 'Clear 64 levels. Every 8th level is a warp tunnel: do not touch the walls.',
   'help.touch': 'Touch: drag anywhere to fly. Tap PHASOR (or two fingers) to vaporise an enemy.',
   'help.keys':
     'Keys: arrows/WASD move, Space/Z fire, X/Shift phasor, P pause, M mute, Backspace self-destruct.',
@@ -83,7 +83,7 @@ const it: Record<MessageKey, string> = {
   'over.level': 'Livello',
   'over.accuracy': 'Precisione',
   'victory.title': 'Vittoria!',
-  'victory.text': 'L’Overlord è distrutto. Hai superato tutti i 42 livelli.',
+  'victory.text': 'L’Overlord è distrutto. Hai superato tutti i 64 livelli.',
   'scores.empty': 'Nessun punteggio. Sii il primo!',
   'options.sound': 'Effetti sonori',
   'options.music': 'Musica',
@@ -96,7 +96,7 @@ const it: Record<MessageKey, string> = {
   'options.language': 'Lingua',
   'options.on': 'On',
   'options.off': 'Off',
-  'help.goal': 'Supera 42 livelli. Ogni quarto livello è un tunnel warp: non toccare le pareti.',
+  'help.goal': 'Supera 64 livelli. Ogni ottavo livello è un tunnel warp: non toccare le pareti.',
   'help.touch':
     'Touch: trascina ovunque per volare. Tocca PHASOR (o due dita) per disintegrare un nemico.',
   'help.keys':

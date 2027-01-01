@@ -20,12 +20,13 @@ describe('sprites', () => {
 });
 
 describe('level table', () => {
-  it('has 42 levels with a warp every fourth one and a boss at the end', () => {
+  it('has 64 levels with a warp every eighth one and a boss at the end', () => {
+    expect(TOTAL_LEVELS).toBe(64);
     expect(LEVELS).toHaveLength(TOTAL_LEVELS);
     LEVELS.forEach((def, i) => {
       const level = i + 1;
       if (level === TOTAL_LEVELS) expect(def.kind).toBe('boss');
-      else expect(def.kind === 'warp').toBe(level % 4 === 0);
+      else expect(def.kind === 'warp').toBe(level % 8 === 0);
     });
   });
 
@@ -50,7 +51,7 @@ describe('level table', () => {
   });
 
   it('computes the first level of each sector', () => {
-    expect([1, 4, 5, 42].map(sectorStart)).toEqual([1, 1, 5, 41]);
+    expect([1, 8, 9, 64].map(sectorStart)).toEqual([1, 1, 9, 57]);
   });
 });
 

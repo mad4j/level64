@@ -15,7 +15,9 @@ const survival = (
   diagonal: boolean,
 ): LevelDef => ({ kind: 'survival', species, seconds, population, diagonal });
 
-/** Every combat level brings a new kind of enemy; every fourth level is a warp. */
+const WARP_MAX_TIER = 10;
+
+/** Every combat level brings a new kind of enemy; every eighth level is a warp. */
 const COMBAT: readonly LevelDef[] = [
   formation('skywings', 'grid', 20),
   formation('automata', 'lines', 18),
@@ -46,6 +48,31 @@ const COMBAT: readonly LevelDef[] = [
   formation('sentinels', 'grid', 18),
   formation('vipers', 'chain', 24),
   formation('rotors', 'grid', 20),
+  formation('squids', 'grid', 20),
+  formation('moths', 'scatter', 18),
+  formation('lanterns', 'lines', 18),
+  survival('crystals', 24, 8, false),
+  formation('gears', 'grid', 20),
+  formation('eyes', 'scatter', 16),
+  formation('mantas', 'vee', 17),
+  formation('beetles', 'lines', 20),
+  survival('mines', 24, 9, false),
+  formation('dragonflies', 'lines', 18),
+  formation('pyramids', 'columns', 18),
+  formation('fungi', 'scatter', 14),
+  formation('fangs', 'grid', 18),
+  survival('debris', 26, 8, true),
+  formation('krakens', 'grid', 18),
+  formation('satellites', 'ring', 20),
+  formation('golems', 'lines', 17),
+  formation('atoms', 'scatter', 16),
+  survival('icicles', 26, 10, true),
+  formation('tridents', 'grid', 18),
+  formation('gargoyles', 'vee', 17),
+  formation('pulsars', 'ring', 18),
+  survival('flares', 28, 10, true),
+  formation('masks', 'scatter', 16),
+  formation('reapers', 'grid', 18),
   formation('wardens', 'ring', 18),
   formation('elites', 'vee', 19),
 ];
@@ -53,10 +80,11 @@ const COMBAT: readonly LevelDef[] = [
 function buildLevels(): readonly LevelDef[] {
   const levels: LevelDef[] = [];
   let combat = 0;
-  let warps = 0;
   for (let level = 1; level < TOTAL_LEVELS; level++) {
     if (level % WARP_EVERY === 0) {
-      levels.push({ kind: 'warp', tier: ++warps });
+      // Tiers are spread so that the last tunnel is as tough as WARP_MAX_TIER.
+      const tier = Math.round((level / (TOTAL_LEVELS - WARP_EVERY)) * WARP_MAX_TIER);
+      levels.push({ kind: 'warp', tier });
     } else {
       levels.push(COMBAT[combat++]!);
     }
@@ -82,12 +110,14 @@ export interface Difficulty {
 }
 
 export function difficulty(level: number): Difficulty {
+  // The curve is tuned over 42 steps and stretched to cover the whole game.
+  const step = 1 + ((level - 1) * 41) / (TOTAL_LEVELS - 1);
   return {
-    speed: 0.82 + level * 0.012,
-    fireInterval: Math.max(0.4, 1.7 - level * 0.032),
-    maxEnemyBullets: Math.min(8, 2 + Math.floor(level / 6)),
-    bulletSpeed: 68 + level * 1.5,
-    maxDivers: 1 + Math.floor(level / 13),
+    speed: 0.82 + step * 0.012,
+    fireInterval: Math.max(0.4, 1.7 - step * 0.032),
+    maxEnemyBullets: Math.min(8, 2 + Math.floor(step / 6)),
+    bulletSpeed: 68 + step * 1.5,
+    maxDivers: 1 + Math.floor(step / 13),
   };
 }
 
