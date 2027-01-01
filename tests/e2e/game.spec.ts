@@ -41,6 +41,28 @@ test('remembers the options', async ({ page }) => {
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('switches to the white and grey mode and remembers it', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Options' }).click();
+  await page.locator('[data-option="mono"]').click();
+  await expect(page.locator('html')).toHaveClass('mono');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass('mono');
+});
+
+test('enters and leaves fullscreen from the options', async ({ page }) => {
+  await page.goto('./');
+  test.skip(!(await page.evaluate(() => document.fullscreenEnabled)), 'No Fullscreen API');
+  await page.getByRole('button', { name: 'Options' }).click();
+  const fullscreen = page.locator('[data-option="fullscreen"]');
+
+  await fullscreen.click();
+  await expect(fullscreen).toHaveAttribute('aria-pressed', 'true');
+  await fullscreen.click();
+  await expect(fullscreen).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('navigates the options with the keyboard, sliders included', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Options' }).click();

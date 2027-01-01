@@ -16,6 +16,8 @@ export interface RunSummary {
 export interface ScreenContext {
   t: Translate;
   settings: Settings;
+  /** Null where the browser cannot go fullscreen (e.g. iPhone). */
+  fullscreen: { active: boolean; toggle: () => void } | null;
   pwa: PwaState;
   scores: () => HighScore[];
   reached: () => number;
@@ -89,23 +91,21 @@ const paused: Builder = (ctx) =>
   );
 
 const options: Builder = (ctx) => {
-  const { t, settings, change } = ctx;
-  const toggle = (
-    label: MessageKey,
-    key: 'sound' | 'music' | 'crt' | 'vibration' | 'autoFire',
-  ): HTMLElement => {
-    const control = button(
-      t(settings[key] ? 'options.on' : 'options.off'),
-      () => {
-        change({ [key]: !settings[key] });
-      },
-      'toggle',
-    );
-    control.setAttribute('aria-pressed', String(settings[key]));
+  const { t, settings, change, fullscreen } = ctx;
+  const onOff = (label: MessageKey, key: string, on: boolean, flip: () => void): HTMLElement => {
+    const control = button(t(on ? 'options.on' : 'options.off'), flip, 'toggle');
+    control.setAttribute('aria-pressed', String(on));
     control.setAttribute('aria-label', t(label));
     control.dataset.option = key;
     return h('label', { class: 'row' }, h('span', {}, t(label)), control);
   };
+  const toggle = (
+    label: MessageKey,
+    key: 'sound' | 'music' | 'crt' | 'mono' | 'vibration' | 'autoFire',
+  ): HTMLElement =>
+    onOff(label, key, settings[key], () => {
+      change({ [key]: !settings[key] });
+    });
   const slider = (
     label: MessageKey,
     key: 'volume' | 'sensitivity',
@@ -135,6 +135,8 @@ const options: Builder = (ctx) => {
     toggle('options.music', 'music'),
     slider('options.volume', 'volume', 0, 1),
     toggle('options.crt', 'crt'),
+    toggle('options.mono', 'mono'),
+    fullscreen && onOff('options.fullscreen', 'fullscreen', fullscreen.active, fullscreen.toggle),
     toggle('options.vibration', 'vibration'),
     toggle('options.autoFire', 'autoFire'),
     slider('options.sensitivity', 'sensitivity', 0.75, 2),

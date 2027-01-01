@@ -14,6 +14,8 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   nuovo livello).
 - Nave e carica extra ogni 7500 punti; classifica locale e ripresa dal settore raggiunto.
 - Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
+- Dalle opzioni: modalità a schermo intero (dove il browser la supporta) e modalità a sfondo
+  bianco e toni di grigio.
 - Funziona offline una volta caricato.
 
 ## Comandi

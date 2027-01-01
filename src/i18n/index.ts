@@ -27,6 +27,8 @@ const en = {
   'options.music': 'Music',
   'options.volume': 'Volume',
   'options.crt': 'CRT filter',
+  'options.mono': 'White & grey',
+  'options.fullscreen': 'Fullscreen',
   'options.vibration': 'Vibration',
   'options.autoFire': 'Auto fire',
   'options.sensitivity': 'Touch sensitivity',
@@ -89,6 +91,8 @@ const it: Record<MessageKey, string> = {
   'options.music': 'Musica',
   'options.volume': 'Volume',
   'options.crt': 'Filtro CRT',
+  'options.mono': 'Bianco e grigi',
+  'options.fullscreen': 'Schermo intero',
   'options.vibration': 'Vibrazione',
   'options.autoFire': 'Fuoco automatico',
   // No accented capitals: the pixel font renders them illegibly.
