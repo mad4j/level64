@@ -116,6 +116,12 @@ describe('World', () => {
     expect(world.inventory.phasors).toBe(phasors);
   });
 
+  it('awards the first extra ship at 4500 points', () => {
+    const world = playing();
+    expect(world.inventory.addScore(4_499)).toEqual({ ships: 0, converted: 0 });
+    expect(world.inventory.addScore(1)).toEqual({ ships: 1, converted: 0 });
+  });
+
   it('turns a ship earned with a full fleet into points', () => {
     const world = playing();
     world.inventory.spareShips = RULES.maxSpareShips;
