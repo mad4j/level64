@@ -10,10 +10,10 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
 
 - 64 livelli: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 8 livelli e il
   boss finale _Overlord_.
-- In ogni livello, tranne i warp, cade una gemma: raccolte 5 si gioca un livello bonus di tributo
-  ai classici arcade (Space Invaders, Galaga, Centipede, Pac-Man, Asteroids) oppure _Iron Trench_,
-  omaggio alle battaglie spaziali del cinema, scelto a caso, fuori dal conteggio dei 64:
-  difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
+- In ogni livello, tranne i warp, cade una gemma: raccolte 5 si gioca un livello bonus scelto a
+  caso, fuori dal conteggio dei 64: un tributo ai classici arcade (Space Invaders, Galaga,
+  Centipede, Pac-Man, Asteroids) oppure _Iron Trench_, omaggio alle battaglie spaziali del cinema.
+  È difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
   azzerano quando l'astronave viene distrutta.
 - _Iron Trench_: si vola in un canalone, con tre intercettori in coda che sparano da dietro e le
   torrette che sparano dai lati; in fondo bisogna distruggere il reattore. I colpi dell'astronave

@@ -545,14 +545,11 @@ export class World {
 
   /** The scenery stops once the end of the trench is in place. */
   private scrollTrench(dt: number): void {
-    if (!this.trench) return;
     const def = this.def;
-    const arrived =
-      this.survivalLeft === 0 &&
-      !this.enemies.some(
-        (e) => def.kind === 'trench' && e.species === def.species && e.y < e.homeY,
-      );
-    if (!arrived) this.trench.distance += TRENCH.speed * dt;
+    if (!this.trench || def.kind !== 'trench') return;
+    const moving =
+      this.survivalLeft > 0 || this.enemies.some((e) => e.species === def.species && e.y < e.homeY);
+    if (moving) this.trench.distance += TRENCH.speed * dt;
   }
 
   private updateTrench(dt: number, def: Extract<LevelDef, { kind: 'trench' }>): void {
