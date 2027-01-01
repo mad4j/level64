@@ -394,6 +394,14 @@ input[type='range'] {
   opacity: 0.65;
 }
 
+/* The hint is an instruction, so it gets a solid backing over the neon grid. */
+.hint {
+  padding: 8px;
+  background: rgb(5 1 26 / 85%);
+  border-radius: 6px;
+  opacity: 1;
+}
+
 .blink {
   color: var(--yellow);
   animation: blink 0.9s steps(2, start) infinite;
