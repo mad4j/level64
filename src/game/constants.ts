@@ -39,11 +39,22 @@ export const WEAPONS = {
 export const RULES = {
   startingSpareShips: 2,
   startingPhasors: 1,
-  bonusEvery: 7500,
+  bonusEvery: 15_000,
   maxSpareShips: 9,
   maxPhasors: 9,
   /** Extra points for wiping out a bonus level. */
   tributeClearBonus: 5000,
+  /** Gems needed to play a bonus level. */
+  gemsPerBonus: 6,
+} as const;
+
+export const GEM = {
+  /** Fall speed, in world units per second. */
+  speed: 65,
+  halfSize: 4,
+  /** Range of seconds of play before the gem of a level shows up. */
+  minDelay: 1,
+  maxDelay: 6,
 } as const;
 
 export const TIMING = {

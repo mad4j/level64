@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER, RULES, TOTAL_LEVELS } from '../../src/game/constants';
-import { tributeAfter, TRIBUTES } from '../../src/game/levels';
+import { PLAYER, RULES, TIMING, TOTAL_LEVELS } from '../../src/game/constants';
+import { TRIBUTES } from '../../src/game/levels';
 import { World } from '../../src/game/world';
 import { botInput, idle, runUntil, STEP } from './helpers';
 
@@ -112,21 +112,96 @@ describe('World', () => {
     expect(world.inventory.score).toBeGreaterThan(0);
   });
 
-  it('plays a tribute level after a warp without numbering it', () => {
+  const clearLevel = (world: World): void => {
+    world.enemies.length = 0;
+    const { level, bonus } = world;
+    runUntil(world, () => world.level !== level || world.bonus !== bonus);
+    runUntil(world, () => world.phase === 'playing');
+  };
+
+  /** Keeps the ship under the falling gem until it is caught. */
+  const catchGem = (world: World): boolean => {
+    const { gems } = world.inventory;
+    return runUntil(
+      world,
+      () => world.inventory.gems > gems,
+      () => {
+        if (world.gem) world.player.x = world.gem.x;
+        return idle;
+      },
+      30,
+    );
+  };
+
+  it('drops one gem per level, and loses it if not caught', () => {
+    const world = new World({ seed: 5, invulnerable: true });
+    world.newGame();
+    runUntil(world, () => world.gem !== null);
+    world.player.x = world.gem!.x < 96 ? 180 : 10;
+    runUntil(world, () => world.gem === null);
+    for (let i = 0; i < 600; i++) world.update(STEP, idle);
+    expect(world.gem).toBeNull();
+    expect(world.inventory.gems).toBe(0);
+  });
+
+  it('still drops the gem when the level is cleared early, and waits for it', () => {
+    const world = playing();
+    world.enemies.length = 0;
+    world.update(STEP, idle);
+    expect(world.phase).toBe('clear');
+    for (let t = 0; t < TIMING.clear + 0.1; t += STEP) world.update(STEP, idle);
+    expect({ level: world.level, phase: world.phase }).toEqual({ level: 1, phase: 'clear' });
+    expect(catchGem(world)).toBe(true);
+    expect({ level: world.level, gems: world.inventory.gems }).toEqual({ level: 2, gems: 1 });
+  });
+
+  it('drops no gem in warp tunnels or bonus levels', () => {
+    const world = new World({ seed: 5, invulnerable: true });
+    const noGem = (): boolean =>
+      !runUntil(
+        world,
+        () => world.gem !== null,
+        () => idle,
+        10,
+      );
+    world.newGame(8);
+    expect(noGem()).toBe(true);
+    world.startLevel(8, TRIBUTES[0]);
+    expect(noGem()).toBe(true);
+  });
+
+  it('plays a tribute level every 6 gems without numbering it', () => {
+    const world = new World({ seed: 2, invulnerable: true });
+    world.newGame();
+    runUntil(world, () => world.phase === 'playing');
+    for (const [turn, tribute] of TRIBUTES.slice(0, 2).entries()) {
+      world.inventory.gems = RULES.gemsPerBonus - 1;
+      expect(catchGem(world)).toBe(true);
+      const { level } = world;
+      clearLevel(world);
+      expect({ turn, level: world.level, def: world.def }).toEqual({
+        turn,
+        level,
+        def: tribute,
+      });
+      expect(world.inventory.gems).toBe(0);
+      clearLevel(world);
+      expect({ level: world.level, bonus: world.bonus }).toEqual({
+        level: level + 1,
+        bonus: false,
+      });
+    }
+  });
+
+  it('plays no tribute after a warp without enough gems', () => {
     const world = new World({ seed: 2, invulnerable: true });
     world.newGame(8);
     runUntil(
       world,
-      () => world.bonus,
+      () => world.level === 9 || world.bonus,
       () => botInput(world),
     );
-    expect({ level: world.level, def: world.def }).toEqual({ level: 8, def: TRIBUTES[0] });
-    runUntil(
-      world,
-      () => !world.bonus,
-      () => botInput(world),
-    );
-    expect(world.level).toBe(9);
+    expect({ level: world.level, bonus: world.bonus }).toEqual({ level: 9, bonus: false });
   });
 
   it.each(TRIBUTES.map((def, i) => [i, def] as const))(
@@ -160,10 +235,5 @@ describe('World', () => {
     );
     expect(cleared).toBe(true);
     expect(world.inventory.score).toBeGreaterThan(RULES.tributeClearBonus);
-  });
-
-  it('schedules tributes after every warp, but not after the last level', () => {
-    expect([8, 16, 24, 32, 40].map(tributeAfter)).toEqual([...TRIBUTES, TRIBUTES[0]]);
-    expect([7, 9, TOTAL_LEVELS].map(tributeAfter)).toEqual([null, null, null]);
   });
 });

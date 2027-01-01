@@ -10,12 +10,12 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
 
 - 64 livelli: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 8 livelli e il
   boss finale _Overlord_.
-- Dopo ogni warp un livello bonus di tributo ai classici arcade (Space Invaders, Galaga,
-  Centipede, Pac-Man), fuori dal conteggio dei 64: difficilissimo, con una sola vita e senza perdere
-  navi; serve solo a fare punti.
+- In ogni livello, tranne i warp, cade una gemma: raccolte 6 si gioca un livello bonus di tributo
+  ai classici arcade (Space Invaders, Galaga, Centipede, Pac-Man), fuori dal conteggio dei 64:
+  difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica a ogni
   nuovo livello).
-- Nave e carica extra ogni 7500 punti; classifica locale e ripresa dal settore raggiunto.
+- Nave e carica extra ogni 15000 punti; classifica locale e ripresa dal settore raggiunto.
 - Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
 - Dalle opzioni: modalità a sfondo bianco e toni di grigio.
 - Funziona offline una volta caricato.
@@ -25,11 +25,14 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
 | Azione          | Tastiera      | Touch                   | Gamepad |
 | --------------- | ------------- | ----------------------- | ------- |
 | Muovi           | Frecce / WASD | Trascina ovunque        | Stick   |
-| Spara           | Spazio / Z    | Automatico              | A       |
+| Spara           | Spazio / Z    | Automatico o pulsante   | A       |
 | Phasor          | X / Shift     | Pulsante o secondo dito | B / X   |
 | Pausa           | P / Esc       | Pulsante pausa          | Start   |
 | Muto            | M             | Opzioni                 | —       |
 | Autodistruzione | Backspace     | —                       | —       |
+
+Disattivando il fuoco automatico nelle opzioni, sui touch screen compare il pulsante _Fuoco_, da
+tenere premuto.
 
 Con il mouse: trascina per muovere e sparare, tasto destro per il phasor.
 

@@ -191,6 +191,7 @@ export type GameEvent =
   | { type: 'noPhasor' }
   | { type: 'score'; x: number; y: number; value: number }
   | { type: 'extraShip' }
+  | { type: 'gem'; x: number; y: number; count: number }
   | { type: 'dive' }
   | { type: 'levelStart'; level: number; kind: LevelDef['kind'] }
   | { type: 'formationArrived' }

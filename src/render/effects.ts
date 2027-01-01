@@ -1,5 +1,5 @@
 import { Rng } from '../engine/rng';
-import { FIELD, WORLD_HEIGHT, WORLD_WIDTH } from '../game/constants';
+import { FIELD, RULES, WORLD_HEIGHT, WORLD_WIDTH } from '../game/constants';
 import { NEON } from '../game/species';
 import type { GameEvent } from '../game/types';
 import type { Translate } from '../i18n';
@@ -103,6 +103,10 @@ export class Effects {
         break;
       case 'extraShip':
         this.banner(this.t('hud.extra'), NEON.green);
+        break;
+      case 'gem':
+        this.burst(event.x, event.y, NEON.green, 14, 45);
+        this.banner(this.t('hud.gem', { n: event.count, total: RULES.gemsPerBonus }), NEON.green);
         break;
       case 'noPhasor':
         this.banner(this.t('hud.noPhasor'), NEON.red);

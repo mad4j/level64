@@ -102,8 +102,9 @@ export function levelDef(level: number): LevelDef {
 }
 
 /**
- * Bonus levels in homage to arcade classics. They are played after a warp, are
- * not numbered among the game levels and always run at top difficulty.
+ * Bonus levels in homage to arcade classics. They are unlocked by collecting gems,
+ * take turns, are not numbered among the game levels and always run at top
+ * difficulty.
  */
 export const TRIBUTES: readonly LevelDef[] = [
   formation('invaders', 'lines', 34),
@@ -111,12 +112,6 @@ export const TRIBUTES: readonly LevelDef[] = [
   formation('centipede', 'chain', 30),
   formation('ghosts', 'grid', 16),
 ];
-
-/** The bonus level following `level`, if any. Tributes take turns, one per warp. */
-export function tributeAfter(level: number): LevelDef | null {
-  if (level % WARP_EVERY !== 0 || level >= TOTAL_LEVELS) return null;
-  return TRIBUTES[(level / WARP_EVERY - 1) % TRIBUTES.length]!;
-}
 
 export interface Difficulty {
   speed: number;
