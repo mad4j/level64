@@ -141,9 +141,9 @@ export class App {
     this.renderer.handle(event);
     playSound(this.synth, event);
     switch (event.type) {
-      case 'roundStart':
-        this.root.dataset.round = String(event.round);
-        this.scores.recordRound(event.round);
+      case 'levelStart':
+        this.root.dataset.level = String(event.level);
+        this.scores.recordLevel(event.level);
         this.music.play(this.trackFor(event.kind));
         break;
       case 'playerDeath':
@@ -172,12 +172,12 @@ export class App {
     this.show(screen);
   }
 
-  private play(round: number): void {
+  private play(level: number): void {
     this.synth.unlock();
     this.renderer.reset();
     this.input.reset();
     this.history = [];
-    this.world.newGame(round);
+    this.world.newGame(level);
     this.show('playing');
     for (const event of this.world.drainEvents()) this.handle(event);
   }
@@ -242,13 +242,13 @@ export class App {
         const { shots, hits } = this.world.totalStats;
         return {
           score: this.world.inventory.score,
-          round: this.world.round,
+          level: this.world.level,
           accuracy: shots === 0 ? 0 : Math.round((hits / shots) * 100),
         };
       },
       isRecord: () => this.recordPending,
-      play: (round) => {
-        this.play(round);
+      play: (level) => {
+        this.play(level);
       },
       resume: () => {
         this.resume();
@@ -265,8 +265,8 @@ export class App {
       saveScore: (name) => {
         if (!this.recordPending) return;
         this.recordPending = false;
-        const { inventory, round } = this.world;
-        this.scores.add({ name, score: inventory.score, round });
+        const { inventory, level } = this.world;
+        this.scores.add({ name, score: inventory.score, level });
         this.open('scores');
       },
       change: (settings) => {

@@ -5,7 +5,7 @@ import type { Enemy, MovementId } from './types';
 
 export interface MovementContext {
   dt: number;
-  /** Round speed multiplier. */
+  /** Level speed multiplier. */
   speed: number;
   player: { x: number; y: number; alive: boolean };
   rng: Rng;

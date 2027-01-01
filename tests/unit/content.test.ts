@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { expandRows, SPRITES, type SpriteId } from '../../src/content/sprites';
-import { FIELD, TOTAL_ROUNDS } from '../../src/game/constants';
+import { FIELD, TOTAL_LEVELS } from '../../src/game/constants';
 import { formationSlots } from '../../src/game/formations';
 import { Rng } from '../../src/engine/rng';
-import { ROUNDS, sectorStart } from '../../src/game/rounds';
+import { LEVELS, sectorStart } from '../../src/game/levels';
 import { SPECIES } from '../../src/game/species';
 import { World } from '../../src/game/world';
 import { botInput, runUntil } from './helpers';
@@ -19,24 +19,24 @@ describe('sprites', () => {
   });
 });
 
-describe('round table', () => {
-  it('has 42 rounds with a warp every fourth one and a boss at the end', () => {
-    expect(ROUNDS).toHaveLength(TOTAL_ROUNDS);
-    ROUNDS.forEach((def, i) => {
-      const round = i + 1;
-      if (round === TOTAL_ROUNDS) expect(def.kind).toBe('boss');
-      else expect(def.kind === 'warp').toBe(round % 4 === 0);
+describe('level table', () => {
+  it('has 42 levels with a warp every fourth one and a boss at the end', () => {
+    expect(LEVELS).toHaveLength(TOTAL_LEVELS);
+    LEVELS.forEach((def, i) => {
+      const level = i + 1;
+      if (level === TOTAL_LEVELS) expect(def.kind).toBe('boss');
+      else expect(def.kind === 'warp').toBe(level % 4 === 0);
     });
   });
 
-  it('introduces a different enemy in every combat round', () => {
-    const species = ROUNDS.flatMap((def) => (def.kind === 'warp' ? [] : [def.species]));
+  it('introduces a different enemy in every combat level', () => {
+    const species = LEVELS.flatMap((def) => (def.kind === 'warp' ? [] : [def.species]));
     expect(new Set(species).size).toBe(species.length);
     for (const id of species) expect(SPECIES[id]).toBeDefined();
   });
 
   it('places every formation inside the playfield', () => {
-    for (const def of ROUNDS) {
+    for (const def of LEVELS) {
       if (def.kind !== 'formation') continue;
       const slots = formationSlots(def.formation, def.count, new Rng(5));
       expect(slots).toHaveLength(def.count);
@@ -49,18 +49,18 @@ describe('round table', () => {
     }
   });
 
-  it('computes the first round of each sector', () => {
+  it('computes the first level of each sector', () => {
     expect([1, 4, 5, 42].map(sectorStart)).toEqual([1, 1, 5, 41]);
   });
 });
 
 describe('warp tunnels', () => {
-  const warpRounds = ROUNDS.flatMap((def, i) => (def.kind === 'warp' ? [i + 1] : []));
+  const warpLevels = LEVELS.flatMap((def, i) => (def.kind === 'warp' ? [i + 1] : []));
 
-  it.each(warpRounds)('round %i can be flown without touching the walls', (round) => {
+  it.each(warpLevels)('level %i can be flown without touching the walls', (level) => {
     for (const seed of [1, 2, 3, 4, 5]) {
       const world = new World({ seed });
-      world.newGame(round);
+      world.newGame(level);
       const spareShips = world.inventory.spareShips;
       const done = runUntil(
         world,

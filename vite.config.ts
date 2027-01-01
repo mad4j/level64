@@ -22,7 +22,7 @@ export default defineConfig({
         id: base,
         name: 'LEVEL 64 — Arcade Shooter',
         short_name: 'LEVEL 64',
-        description: '42 rounds of 80s arcade space combat. A tribute to Round 42.',
+        description: '42 levels of 80s arcade space combat. A tribute to Round 42.',
         lang: 'it',
         dir: 'ltr',
         display: 'fullscreen',

@@ -1,7 +1,7 @@
-import { TOTAL_ROUNDS, WARP_EVERY } from './constants';
-import type { FormationId, RoundDef, SpeciesId } from './types';
+import { TOTAL_LEVELS, WARP_EVERY } from './constants';
+import type { FormationId, LevelDef, SpeciesId } from './types';
 
-const formation = (species: SpeciesId, shape: FormationId, count: number): RoundDef => ({
+const formation = (species: SpeciesId, shape: FormationId, count: number): LevelDef => ({
   kind: 'formation',
   species,
   formation: shape,
@@ -13,10 +13,10 @@ const survival = (
   seconds: number,
   population: number,
   diagonal: boolean,
-): RoundDef => ({ kind: 'survival', species, seconds, population, diagonal });
+): LevelDef => ({ kind: 'survival', species, seconds, population, diagonal });
 
-/** Every combat round brings a new kind of enemy; every fourth round is a warp. */
-const COMBAT: readonly RoundDef[] = [
+/** Every combat level brings a new kind of enemy; every fourth level is a warp. */
+const COMBAT: readonly LevelDef[] = [
   formation('skywings', 'grid', 20),
   formation('automata', 'lines', 18),
   formation('orbs', 'columns', 18),
@@ -50,26 +50,26 @@ const COMBAT: readonly RoundDef[] = [
   formation('elites', 'vee', 19),
 ];
 
-function buildRounds(): readonly RoundDef[] {
-  const rounds: RoundDef[] = [];
+function buildLevels(): readonly LevelDef[] {
+  const levels: LevelDef[] = [];
   let combat = 0;
   let warps = 0;
-  for (let round = 1; round < TOTAL_ROUNDS; round++) {
-    if (round % WARP_EVERY === 0) {
-      rounds.push({ kind: 'warp', level: ++warps });
+  for (let level = 1; level < TOTAL_LEVELS; level++) {
+    if (level % WARP_EVERY === 0) {
+      levels.push({ kind: 'warp', tier: ++warps });
     } else {
-      rounds.push(COMBAT[combat++]!);
+      levels.push(COMBAT[combat++]!);
     }
   }
-  rounds.push({ kind: 'boss', species: 'overlord' });
-  return rounds;
+  levels.push({ kind: 'boss', species: 'overlord' });
+  return levels;
 }
 
-export const ROUNDS = buildRounds();
+export const LEVELS = buildLevels();
 
-export function roundDef(round: number): RoundDef {
-  const def = ROUNDS[round - 1];
-  if (!def) throw new RangeError(`Round ${round} does not exist`);
+export function levelDef(level: number): LevelDef {
+  const def = LEVELS[level - 1];
+  if (!def) throw new RangeError(`Level ${level} does not exist`);
   return def;
 }
 
@@ -81,17 +81,17 @@ export interface Difficulty {
   maxDivers: number;
 }
 
-export function difficulty(round: number): Difficulty {
+export function difficulty(level: number): Difficulty {
   return {
-    speed: 0.82 + round * 0.012,
-    fireInterval: Math.max(0.4, 1.7 - round * 0.032),
-    maxEnemyBullets: Math.min(8, 2 + Math.floor(round / 6)),
-    bulletSpeed: 68 + round * 1.5,
-    maxDivers: 1 + Math.floor(round / 13),
+    speed: 0.82 + level * 0.012,
+    fireInterval: Math.max(0.4, 1.7 - level * 0.032),
+    maxEnemyBullets: Math.min(8, 2 + Math.floor(level / 6)),
+    bulletSpeed: 68 + level * 1.5,
+    maxDivers: 1 + Math.floor(level / 13),
   };
 }
 
-/** First round of the sector containing `round` (sectors are the blocks between warps). */
-export function sectorStart(round: number): number {
-  return Math.floor((round - 1) / WARP_EVERY) * WARP_EVERY + 1;
+/** First level of the sector containing `level` (sectors are the blocks between warps). */
+export function sectorStart(level: number): number {
+  return Math.floor((level - 1) / WARP_EVERY) * WARP_EVERY + 1;
 }

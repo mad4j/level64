@@ -18,7 +18,7 @@ test('starts a game, pauses and resumes without errors', async ({ page }) => {
   await expect(app).toHaveAttribute('data-screen', 'title');
 
   await playButton(page).click();
-  await expect(app).toHaveAttribute('data-round', '1');
+  await expect(app).toHaveAttribute('data-level', '1');
   await expect(app).toHaveAttribute('data-phase', 'playing');
 
   await page.locator('#btn-pause').click();

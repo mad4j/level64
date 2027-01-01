@@ -9,7 +9,7 @@ import { font } from './text';
 const pad = (value: number, digits: number): string => String(value).padStart(digits, '0');
 const CENTER = WORLD_WIDTH / 2;
 
-/** Score bar, progress meters and in-round announcements. */
+/** Score bar, progress meters and in-level announcements. */
 export class Hud {
   private readonly touch = window.matchMedia('(pointer: coarse)').matches;
 
@@ -31,7 +31,7 @@ export class Hud {
     hiScore: number,
     scale: number,
   ): void {
-    const { inventory, round } = world;
+    const { inventory, level } = world;
     const bar = ctx.createLinearGradient(0, 0, 0, FIELD.top);
     bar.addColorStop(0, '#6d0f2e');
     bar.addColorStop(1, '#2a0418');
@@ -48,7 +48,7 @@ export class Hud {
     ctx.fillText(`HI ${pad(Math.max(hiScore, inventory.score), 6)}`, CENTER, 2);
     ctx.textAlign = 'right';
     ctx.fillStyle = NEON.cyan;
-    ctx.fillText(`R${pad(round, 2)}`, WORLD_WIDTH - 4, 2);
+    ctx.fillText(`L${pad(level, 2)}`, WORLD_WIDTH - 4, 2);
 
     for (let i = 0; i < inventory.phasors; i++) this.drawBolt(ctx, 5 + i * 5.5, 9.5);
     const icon = this.sprites.get('shipIcon', 0, PLAYER_COLORS);
@@ -112,11 +112,11 @@ export class Hud {
       ctx.fillStyle = color;
       ctx.fillText(text, CENTER, y);
     };
-    const { phase, phaseTime, round } = world;
+    const { phase, phaseTime, level } = world;
     const def = world.def;
 
     if (phase === 'intro' && phaseTime < TIMING.intro - 0.2) {
-      line(this.t('hud.round', { n: round }), 148, 10, NEON.yellow);
+      line(this.t('hud.level', { n: level }), 148, 10, NEON.yellow);
       if (def.kind === 'warp') {
         line(this.t('hud.warp'), 164, 8, NEON.cyan);
         line(this.t('hud.warpHint'), 178, 5, NEON.white);
@@ -125,9 +125,9 @@ export class Hud {
         if (def.kind === 'survival') line(this.t('hud.survive'), 178, 6, NEON.green);
         if (def.kind === 'boss') line(this.t('hud.boss'), 178, 6, NEON.red);
       }
-      if (round === 1 && this.touch) line(this.t('hud.drag'), 206, 5, NEON.cyan);
+      if (level === 1 && this.touch) line(this.t('hud.drag'), 206, 5, NEON.cyan);
     } else if (phase === 'clear') {
-      const { shots, hits } = world.roundStats;
+      const { shots, hits } = world.levelStats;
       line(this.t(def.kind === 'warp' ? 'hud.warpClear' : 'hud.clear'), 110, 8, NEON.green);
       if (def.kind !== 'warp') {
         const percent = shots === 0 ? 0 : Math.round((hits / shots) * 100);

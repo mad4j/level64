@@ -78,7 +78,7 @@ export class Renderer {
       return;
     }
 
-    const sector = Math.floor((world.round - 1) / WARP_EVERY);
+    const sector = Math.floor((world.level - 1) / WARP_EVERY);
     const [sx, sy] = this.effects.offset();
     this.background.draw(ctx, sector, scale, warping ? 4 : 0);
     ctx.save();

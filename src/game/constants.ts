@@ -10,7 +10,7 @@ export const FIELD = {
   bottom: WORLD_HEIGHT - 3,
 } as const;
 
-export const TOTAL_ROUNDS = 42;
+export const TOTAL_LEVELS = 42;
 export const WARP_EVERY = 4;
 
 export const PLAYER = {

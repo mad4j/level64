@@ -21,9 +21,9 @@ export interface WarpTrack {
  * Builds a winding tunnel. The slope is limited so that the ship can always keep
  * up: sideways movement needed never exceeds 60% of the ship's top speed.
  */
-export function generateWarp(level: number, rng: Rng): WarpTrack {
-  const speed = 52 + level * 7;
-  const halfWidth = Math.max(13.5, 27 - level * 1.4);
+export function generateWarp(tier: number, rng: Rng): WarpTrack {
+  const speed = 52 + tier * 7;
+  const halfWidth = Math.max(13.5, 27 - tier * 1.4);
   const maxSlope = ((PLAYER.speed * WARP_STEP) / speed) * 0.6;
   const low = FIELD.left + halfWidth + 4;
   const high = FIELD.right - halfWidth - 4;
@@ -33,8 +33,8 @@ export function generateWarp(level: number, rng: Rng): WarpTrack {
   let center = WORLD_WIDTH / 2;
   let direction = rng.sign();
   while (centers.length < START_ROWS + bodyRows) {
-    const rows = rng.int(4, Math.max(5, 11 - level));
-    const slope = direction * maxSlope * rng.range(0.35 + Math.min(level, 8) * 0.05, 1);
+    const rows = rng.int(4, Math.max(5, 11 - tier));
+    const slope = direction * maxSlope * rng.range(0.35 + Math.min(tier, 8) * 0.05, 1);
     for (let i = 0; i < rows; i++) {
       center = clamp(center + slope, low, high);
       centers.push(center);

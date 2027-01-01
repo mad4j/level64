@@ -9,7 +9,7 @@ export type ScreenId =
 
 export interface RunSummary {
   score: number;
-  round: number;
+  level: number;
   accuracy: number;
 }
 
@@ -22,7 +22,7 @@ export interface ScreenContext {
   summary: () => RunSummary;
   /** True if the finished run still has to be entered in the high score table. */
   isRecord: () => boolean;
-  play: (round: number) => void;
+  play: (level: number) => void;
   resume: () => void;
   quit: () => void;
   open: (screen: ScreenId) => void;
@@ -58,7 +58,7 @@ const title: Builder = (ctx) => {
         'primary',
       ),
       reached > 4 &&
-        button(t('menu.continue', { round: Math.floor((reached - 1) / 4) * 4 + 1 }), () => {
+        button(t('menu.continue', { level: Math.floor((reached - 1) / 4) * 4 + 1 }), () => {
           ctx.play(Math.floor((reached - 1) / 4) * 4 + 1);
         }),
       button(t('menu.scores'), () => {
@@ -178,7 +178,7 @@ const scores: Builder = (ctx) => {
               {},
               h('span', {}, entry.name),
               h('span', {}, String(entry.score).padStart(6, '0')),
-              h('span', {}, `R${entry.round}`),
+              h('span', {}, `L${entry.level}`),
             ),
           ),
         ),
@@ -187,14 +187,14 @@ const scores: Builder = (ctx) => {
 };
 
 const stats = (ctx: ScreenContext): HTMLElement => {
-  const { score, round, accuracy } = ctx.summary();
+  const { score, level, accuracy } = ctx.summary();
   const row = (label: MessageKey, value: string): HTMLElement =>
     h('div', { class: 'row' }, h('span', {}, ctx.t(label)), h('strong', {}, value));
   return h(
     'div',
     { class: 'stats' },
     row('over.score', String(score)),
-    row('over.round', String(round)),
+    row('over.level', String(level)),
     row('over.accuracy', `${accuracy}%`),
   );
 };

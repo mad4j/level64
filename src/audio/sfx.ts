@@ -59,14 +59,14 @@ export function playSound(synth: Synth, event: GameEvent): void {
     case 'dive':
       synth.tone({ type: 'triangle', from: 1200, to: 300, duration: 0.5, gain: 0.1 });
       break;
-    case 'roundStart':
+    case 'levelStart':
       (event.kind === 'warp' ? [220, 277, 330, 440, 554, 659] : [330, 440, 554, 659]).forEach(
         (from, i) => {
           synth.tone({ from, duration: 0.14, gain: 0.12, delay: i * 0.12 });
         },
       );
       break;
-    case 'roundClear':
+    case 'levelClear':
       [659, 659, 659, 880, 784, 988].forEach((from, i) => {
         synth.tone({ from, duration: 0.13, gain: 0.13, delay: 0.25 + i * 0.13 });
       });
