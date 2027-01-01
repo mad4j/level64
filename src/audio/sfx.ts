@@ -52,6 +52,8 @@ export function playSound(synth: Synth, event: GameEvent): void {
       synth.tone({ from: 100, duration: 0.14, gain: 0.15, delay: 0.11 });
       break;
     case 'extraShip':
+    case 'shipsFull':
+    case 'phasorsFull':
       [523, 659, 784, 1047, 784, 1047].forEach((from, i) => {
         synth.tone({ from, duration: 0.11, gain: 0.14, delay: i * 0.09 });
       });

@@ -177,7 +177,10 @@ export class World {
     this.player.alive = true;
     this.player.regen = 0;
     this.player.invulnerable = 0;
-    if (!tribute && level !== this.firstLevel) this.inventory.addPhasor();
+    if (!tribute && level !== this.firstLevel && !this.inventory.addPhasor()) {
+      this.emit({ type: 'phasorsFull', points: RULES.fullPhasorBonus });
+      this.addScore(RULES.fullPhasorBonus);
+    }
 
     switch (def.kind) {
       case 'formation':
@@ -781,9 +784,16 @@ export class World {
   }
 
   private award(points: number, x: number, y: number): void {
-    const bonus = this.inventory.addScore(points);
     this.emit({ type: 'score', x, y, value: points });
-    for (let i = 0; i < bonus; i++) this.emit({ type: 'extraShip' });
+    this.addScore(points);
+  }
+
+  private addScore(points: number): void {
+    const { ships, converted } = this.inventory.addScore(points);
+    for (let i = 0; i < ships; i++) this.emit({ type: 'extraShip' });
+    for (let i = 0; i < converted; i++) {
+      this.emit({ type: 'shipsFull', points: RULES.fullShipBonus });
+    }
   }
 
   private killPlayer(): void {

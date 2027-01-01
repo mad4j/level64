@@ -21,7 +21,9 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   vanno solo in avanti: gli intercettori si eliminano con il phasor.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica per ogni
   livello finito).
-- Nave extra ogni 15000 punti; classifica locale e ripresa dal settore raggiunto.
+- Nave extra ogni 15000 punti. Navi di scorta e cariche phasor arrivano al massimo a 7: una nave
+  guadagnata oltre il limite vale 5000 punti, una carica 1000.
+- Classifica locale e ripresa dal settore raggiunto.
 - Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
 - Dalle opzioni: modalità a sfondo bianco e toni di grigio con effetto disegno a mano, e
   azzeramento dei dati salvati (classifica, livello raggiunto e impostazioni).
