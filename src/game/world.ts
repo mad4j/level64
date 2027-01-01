@@ -1,11 +1,11 @@
 import { clamp, distanceSquared, overlaps } from '../engine/math';
 import { Rng } from '../engine/rng';
 import { aimedShot, canShoot, planAttack } from './attacks';
-import { FIELD, PLAYER, TIMING, TOTAL_LEVELS, WEAPONS, WORLD_WIDTH } from './constants';
+import { FIELD, PLAYER, RULES, TIMING, TOTAL_LEVELS, WEAPONS, WORLD_WIDTH } from './constants';
 import { createEnemy } from './enemies';
 import { formationSlots } from './formations';
 import { Inventory } from './inventory';
-import { difficulty, levelDef, type Difficulty } from './levels';
+import { difficulty, levelDef, tributeAfter, type Difficulty } from './levels';
 import { initMovement, moveEnemy, placeFalling, type MovementContext } from './movement';
 import { SPECIES } from './species';
 import type { Enemy, GameEvent, InputFrame, LevelDef, PlayerState, Projectile } from './types';
@@ -74,6 +74,7 @@ export class World {
   private entries = new Map<number, Entry>();
   private bursts: Burst[] = [];
   private nextId = 1;
+  private tribute: LevelDef | null = null;
   private firstLevel = 1;
   private fireTimer = 0;
   private fireCooldown = 0;
@@ -87,7 +88,12 @@ export class World {
   }
 
   get def(): LevelDef {
-    return levelDef(this.level);
+    return this.tribute ?? levelDef(this.level);
+  }
+
+  /** True while playing a tribute level, which keeps the number of the warp before it. */
+  get bonus(): boolean {
+    return this.tribute !== null;
   }
 
   newGame(startLevel = 1): void {
@@ -100,10 +106,11 @@ export class World {
     this.startLevel(startLevel);
   }
 
-  startLevel(level: number): void {
-    const def = levelDef(level);
+  startLevel(level: number, tribute: LevelDef | null = null): void {
+    const def = tribute ?? levelDef(level);
     this.level = level;
-    this.rules = difficulty(level);
+    this.tribute = tribute;
+    this.rules = difficulty(tribute ? TOTAL_LEVELS : level);
     this.phase = 'intro';
     this.phaseTime = 0;
     this.freeze = 0;
@@ -124,7 +131,7 @@ export class World {
     this.player.alive = true;
     this.player.regen = 0;
     this.player.invulnerable = 0;
-    if (level !== this.firstLevel) this.inventory.addPhasor();
+    if (!tribute && level !== this.firstLevel) this.inventory.addPhasor();
 
     switch (def.kind) {
       case 'formation':
@@ -179,6 +186,11 @@ export class World {
       case 'dying':
         this.updateEnemies(dt);
         if (this.phaseTime >= TIMING.gameOverDelay) {
+          // Losing the only life of a bonus level just moves on with the game.
+          if (this.bonus) {
+            this.advance();
+            return;
+          }
           this.phase = 'over';
           this.emit({ type: 'gameOver' });
         }
@@ -379,7 +391,8 @@ export class World {
       rng: this.rng,
       tryDive: (enemy) => {
         if (enemy !== diver) return false;
-        this.diveCooldown = Math.max(0.5, 2.2 - this.level * 0.04);
+        const pace = this.bonus ? TOTAL_LEVELS : this.level;
+        this.diveCooldown = Math.max(0.5, 2.2 - pace * 0.04);
         this.emit({ type: 'dive' });
         return true;
       },
@@ -572,7 +585,7 @@ export class World {
     this.enemyShots = [];
     this.shrapnel = [];
     this.bursts = [];
-    if (!this.inventory.loseShip()) {
+    if (this.bonus || !this.inventory.loseShip()) {
       p.alive = false;
       this.phase = 'dying';
       this.phaseTime = 0;
@@ -603,6 +616,7 @@ export class World {
   }
 
   private completeLevel(): void {
+    if (this.bonus) this.award(RULES.tributeClearBonus, WORLD_WIDTH / 2, 90);
     this.phase = 'clear';
     this.phaseTime = 0;
     this.enemyShots = [];
@@ -617,6 +631,8 @@ export class World {
       this.emit({ type: 'victory' });
       return;
     }
-    this.startLevel(this.level + 1);
+    const tribute = this.bonus ? null : tributeAfter(this.level);
+    if (tribute) this.startLevel(this.level, tribute);
+    else this.startLevel(this.level + 1);
   }
 }

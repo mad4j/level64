@@ -10,12 +10,14 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
 
 - 64 livelli: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 8 livelli e il
   boss finale _Overlord_.
+- Dopo ogni warp un livello bonus di tributo ai classici arcade (Space Invaders, Galaga,
+  Centipede, Pac-Man), fuori dal conteggio dei 64: difficilissimo, con una sola vita e senza perdere
+  navi; serve solo a fare punti.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica a ogni
   nuovo livello).
 - Nave e carica extra ogni 7500 punti; classifica locale e ripresa dal settore raggiunto.
 - Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
-- Dalle opzioni: modalità a schermo intero (dove il browser la supporta) e modalità a sfondo
-  bianco e toni di grigio.
+- Dalle opzioni: modalità a sfondo bianco e toni di grigio.
 - Funziona offline una volta caricato.
 
 ## Comandi

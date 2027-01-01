@@ -19,6 +19,7 @@ export type MovementId =
   | 'hunter'
   | 'snake'
   | 'fall'
+  | 'chase'
   | 'boss';
 
 export type AttackId =
@@ -84,7 +85,11 @@ export type SpeciesId =
   | 'masks'
   | 'flares'
   | 'reapers'
-  | 'overlord';
+  | 'overlord'
+  | 'invaders'
+  | 'raiders'
+  | 'centipede'
+  | 'ghosts';
 
 export interface Species {
   readonly name: string;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER, RULES, TOTAL_LEVELS } from '../../src/game/constants';
+import { tributeAfter, TRIBUTES } from '../../src/game/levels';
 import { World } from '../../src/game/world';
 import { botInput, idle, runUntil, STEP } from './helpers';
 
@@ -109,5 +110,60 @@ describe('World', () => {
     world.update(STEP, { ...idle, phasor: true });
     expect(world.enemies).toHaveLength(population);
     expect(world.inventory.score).toBeGreaterThan(0);
+  });
+
+  it('plays a tribute level after a warp without numbering it', () => {
+    const world = new World({ seed: 2, invulnerable: true });
+    world.newGame(8);
+    runUntil(
+      world,
+      () => world.bonus,
+      () => botInput(world),
+    );
+    expect({ level: world.level, def: world.def }).toEqual({ level: 8, def: TRIBUTES[0] });
+    runUntil(
+      world,
+      () => !world.bonus,
+      () => botInput(world),
+    );
+    expect(world.level).toBe(9);
+  });
+
+  it.each(TRIBUTES.map((def, i) => [i, def] as const))(
+    'costs no ship when tribute %i is lost, and moves on',
+    (i, def) => {
+      const level = (i + 1) * 8;
+      const world = new World({ seed: 1 });
+      world.newGame(level);
+      world.startLevel(level, def);
+      runUntil(world, () => world.phase === 'playing');
+      const { spareShips, phasors } = world.inventory;
+
+      world.update(STEP, { ...idle, selfDestruct: true });
+      expect(world.player.alive).toBe(false);
+      runUntil(world, () => !world.bonus);
+
+      expect(world.level).toBe(level + 1);
+      expect(world.inventory.spareShips).toBe(spareShips);
+      expect(world.inventory.phasors).toBe(phasors + 1);
+    },
+  );
+
+  it.each(TRIBUTES.map((def, i) => [i, def] as const))('rewards clearing tribute %i', (_, def) => {
+    const world = new World({ seed: 4, invulnerable: true });
+    world.newGame(8);
+    world.startLevel(8, def);
+    const cleared = runUntil(
+      world,
+      () => world.phase === 'clear',
+      () => botInput(world),
+    );
+    expect(cleared).toBe(true);
+    expect(world.inventory.score).toBeGreaterThan(RULES.tributeClearBonus);
+  });
+
+  it('schedules tributes after every warp, but not after the last level', () => {
+    expect([8, 16, 24, 32, 40].map(tributeAfter)).toEqual([...TRIBUTES, TRIBUTES[0]]);
+    expect([7, 9, TOTAL_LEVELS].map(tributeAfter)).toEqual([null, null, null]);
   });
 });

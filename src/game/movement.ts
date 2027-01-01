@@ -274,6 +274,17 @@ const MOVERS: Record<MovementId, Mover> = {
     }
   },
 
+  chase(e, { dt, speed, player }) {
+    const dx = player.x - e.x;
+    const dy = player.y - e.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    // Each one has its own pace and weaves, so the pack does not merge into one.
+    const pace = (11 + (e.index % 4) * 4) * speed;
+    const weave = Math.sin(e.age * 2 + e.index) * 24 * speed;
+    e.x = clamp(e.x + ((dx / distance) * pace + weave) * dt, minX(e), maxX(e));
+    e.y += (dy / distance) * pace * dt;
+  },
+
   boss(e, { speed }) {
     const t = e.age * speed;
     e.x = CENTER + Math.sin(t * 0.55) * 66 * ramp(e.age);

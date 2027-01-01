@@ -16,8 +16,6 @@ export interface RunSummary {
 export interface ScreenContext {
   t: Translate;
   settings: Settings;
-  /** Null where the browser cannot go fullscreen (e.g. iPhone). */
-  fullscreen: { active: boolean; toggle: () => void } | null;
   pwa: PwaState;
   scores: () => HighScore[];
   reached: () => number;
@@ -33,6 +31,8 @@ export interface ScreenContext {
   change: (settings: Partial<Settings>) => void;
 }
 
+const REPOSITORY_URL = 'https://github.com/mad4j/level64';
+
 type Builder = (ctx: ScreenContext) => HTMLElement;
 
 const button = (label: string, action: () => void, className = ''): HTMLButtonElement =>
@@ -47,7 +47,7 @@ const title: Builder = (ctx) => {
   return h(
     'section',
     { class: 'title' },
-    h('h1', { class: 'logo' }, 'LEVEL', h('span', { class: 'logo-digits' }, '64')),
+    h('h1', { class: 'logo' }, 'LEVEL64'),
     h('p', { class: 'tagline' }, t('title.tagline')),
     h(
       'nav',
@@ -76,6 +76,11 @@ const title: Builder = (ctx) => {
       pwa.update && button(t('menu.update'), pwa.update, 'accent'),
     ),
     pwa.iosHint && h('p', { class: 'hint' }, t('install.ios')),
+    h(
+      'a',
+      { class: 'repo', href: REPOSITORY_URL, target: '_blank', rel: 'noopener noreferrer' },
+      REPOSITORY_URL,
+    ),
     h('p', { class: 'version' }, `v${__APP_VERSION__}`),
   );
 };
@@ -91,21 +96,23 @@ const paused: Builder = (ctx) =>
   );
 
 const options: Builder = (ctx) => {
-  const { t, settings, change, fullscreen } = ctx;
-  const onOff = (label: MessageKey, key: string, on: boolean, flip: () => void): HTMLElement => {
-    const control = button(t(on ? 'options.on' : 'options.off'), flip, 'toggle');
-    control.setAttribute('aria-pressed', String(on));
+  const { t, settings, change } = ctx;
+  const toggle = (
+    label: MessageKey,
+    key: 'sound' | 'music' | 'crt' | 'mono' | 'vibration' | 'autoFire',
+  ): HTMLElement => {
+    const control = button(
+      t(settings[key] ? 'options.on' : 'options.off'),
+      () => {
+        change({ [key]: !settings[key] });
+      },
+      'toggle',
+    );
+    control.setAttribute('aria-pressed', String(settings[key]));
     control.setAttribute('aria-label', t(label));
     control.dataset.option = key;
     return h('label', { class: 'row' }, h('span', {}, t(label)), control);
   };
-  const toggle = (
-    label: MessageKey,
-    key: 'sound' | 'music' | 'crt' | 'mono' | 'vibration' | 'autoFire',
-  ): HTMLElement =>
-    onOff(label, key, settings[key], () => {
-      change({ [key]: !settings[key] });
-    });
   const slider = (
     label: MessageKey,
     key: 'volume' | 'sensitivity',
@@ -136,7 +143,6 @@ const options: Builder = (ctx) => {
     slider('options.volume', 'volume', 0, 1),
     toggle('options.crt', 'crt'),
     toggle('options.mono', 'mono'),
-    fullscreen && onOff('options.fullscreen', 'fullscreen', fullscreen.active, fullscreen.toggle),
     toggle('options.vibration', 'vibration'),
     toggle('options.autoFire', 'autoFire'),
     slider('options.sensitivity', 'sensitivity', 0.75, 2),
@@ -159,9 +165,9 @@ const options: Builder = (ctx) => {
 const help: Builder = (ctx) =>
   panel(
     ctx.t('menu.help'),
-    ...(['help.goal', 'help.touch', 'help.keys', 'help.pad', 'help.bonus'] as const).map((key) =>
-      h('p', {}, ctx.t(key)),
-    ),
+    ...(
+      ['help.goal', 'help.tribute', 'help.touch', 'help.keys', 'help.pad', 'help.bonus'] as const
+    ).map((key) => h('p', {}, ctx.t(key))),
     button(ctx.t('menu.back'), ctx.back, 'primary'),
   );
 
@@ -262,7 +268,7 @@ export function renderScreen(root: HTMLElement, screen: ScreenId, ctx: ScreenCon
 
 /** Moves the focus through the controls of the current screen (arrows, gamepad). */
 export function moveFocus(root: HTMLElement, direction: 1 | -1): void {
-  const items = Array.from(root.querySelectorAll<HTMLElement>('button, input'));
+  const items = Array.from(root.querySelectorAll<HTMLElement>('button, input, a'));
   if (items.length === 0) return;
   const current = items.indexOf(document.activeElement as HTMLElement);
   const next = current === -1 ? 0 : (current + direction + items.length) % items.length;

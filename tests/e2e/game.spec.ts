@@ -51,16 +51,11 @@ test('switches to the white and grey mode and remembers it', async ({ page }) =>
   await expect(page.locator('html')).toHaveClass('mono');
 });
 
-test('enters and leaves fullscreen from the options', async ({ page }) => {
+test('links to the repository from the title screen', async ({ page }) => {
   await page.goto('./');
-  test.skip(!(await page.evaluate(() => document.fullscreenEnabled)), 'No Fullscreen API');
-  await page.getByRole('button', { name: 'Options' }).click();
-  const fullscreen = page.locator('[data-option="fullscreen"]');
-
-  await fullscreen.click();
-  await expect(fullscreen).toHaveAttribute('aria-pressed', 'true');
-  await fullscreen.click();
-  await expect(fullscreen).toHaveAttribute('aria-pressed', 'false');
+  const link = page.getByRole('link', { name: 'https://github.com/mad4j/level64' });
+  await expect(link).toHaveAttribute('href', 'https://github.com/mad4j/level64');
+  await expect(link).toHaveAttribute('target', '_blank');
 });
 
 test('navigates the options with the keyboard, sliders included', async ({ page }) => {
