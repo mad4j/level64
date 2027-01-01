@@ -1,0 +1,169 @@
+import type { SpriteId } from '../content/sprites';
+
+export type MovementId =
+  | 'flutter'
+  | 'wrap'
+  | 'columns'
+  | 'bounce'
+  | 'wobble'
+  | 'pump'
+  | 'dive'
+  | 'lissajous'
+  | 'march'
+  | 'swarm'
+  | 'orbit'
+  | 'blink'
+  | 'zigzag'
+  | 'drift'
+  | 'pendulum'
+  | 'hunter'
+  | 'snake'
+  | 'fall'
+  | 'boss';
+
+export type AttackId =
+  'none' | 'drop' | 'random' | 'diagonal' | 'aimed' | 'spread' | 'burst' | 'ring' | 'boss';
+
+export type FormationId = 'grid' | 'lines' | 'columns' | 'vee' | 'scatter' | 'ring' | 'chain';
+
+export type SpeciesId =
+  | 'skywings'
+  | 'automata'
+  | 'orbs'
+  | 'spinners'
+  | 'balloons'
+  | 'asteroids'
+  | 'pistons'
+  | 'diabolos'
+  | 'beasts'
+  | 'devils'
+  | 'jellyfish'
+  | 'meteors'
+  | 'crabs'
+  | 'bats'
+  | 'comets'
+  | 'saucers'
+  | 'galleons'
+  | 'phantoms'
+  | 'scorpions'
+  | 'spores'
+  | 'wasps'
+  | 'drones'
+  | 'spiders'
+  | 'skulls'
+  | 'amoebas'
+  | 'amoebites'
+  | 'hawks'
+  | 'sentinels'
+  | 'vipers'
+  | 'rotors'
+  | 'wardens'
+  | 'elites'
+  | 'overlord';
+
+export interface Species {
+  readonly name: string;
+  readonly sprite: SpriteId;
+  /** [primary, secondary] colour pairs; enemies cycle through them. */
+  readonly palettes: readonly (readonly [string, string])[];
+  readonly movement: MovementId;
+  readonly attack: AttackId;
+  readonly points: number;
+  readonly hp: number;
+  /** Explosions throw harmful shrapnel. */
+  readonly volatile?: boolean;
+  /** Species spawned when one of these is destroyed. */
+  readonly splitsInto?: SpeciesId;
+}
+
+export type RoundDef =
+  | {
+      readonly kind: 'formation';
+      readonly species: SpeciesId;
+      readonly formation: FormationId;
+      readonly count: number;
+    }
+  | {
+      readonly kind: 'survival';
+      readonly species: SpeciesId;
+      readonly seconds: number;
+      readonly population: number;
+      readonly diagonal: boolean;
+    }
+  | { readonly kind: 'warp'; readonly level: number }
+  | { readonly kind: 'boss'; readonly species: SpeciesId };
+
+export interface Enemy {
+  id: number;
+  species: SpeciesId;
+  /** Centre position. */
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  homeX: number;
+  homeY: number;
+  halfW: number;
+  halfH: number;
+  /** Stable index inside the formation, used to offset patterns. */
+  index: number;
+  age: number;
+  timer: number;
+  mode: 'formation' | 'attacking' | 'returning';
+  hp: number;
+  visible: boolean;
+  palette: number;
+  /** Seconds of the white hit flash left. */
+  flash: number;
+}
+
+export interface Projectile {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  /** Remaining lifetime in seconds (shrapnel only). */
+  ttl: number;
+}
+
+export interface PlayerState {
+  x: number;
+  y: number;
+  alive: boolean;
+  /** Seconds left of the reassembly animation; 0 when the ship is whole. */
+  regen: number;
+  invulnerable: number;
+}
+
+/** Input sampled for a single simulation step. */
+export interface InputFrame {
+  /** Analogue direction in [-1, 1] from keys or gamepad. */
+  moveX: number;
+  moveY: number;
+  /** Relative pointer drag in world units. */
+  dragX: number;
+  dragY: number;
+  fire: boolean;
+  /** Edge-triggered. */
+  phasor: boolean;
+  /** Edge-triggered. */
+  selfDestruct: boolean;
+}
+
+export type GameEvent =
+  | { type: 'shoot' }
+  | { type: 'enemyShoot' }
+  | { type: 'hit'; x: number; y: number }
+  | { type: 'explode'; x: number; y: number; color: string; big: boolean }
+  | { type: 'playerDeath'; x: number; y: number }
+  | { type: 'regenerate'; x: number; y: number }
+  | { type: 'phasor'; x1: number; y1: number; x2: number; y2: number }
+  | { type: 'noPhasor' }
+  | { type: 'score'; x: number; y: number; value: number }
+  | { type: 'extraShip' }
+  | { type: 'dive' }
+  | { type: 'roundStart'; round: number; kind: RoundDef['kind'] }
+  | { type: 'formationArrived' }
+  | { type: 'roundClear'; round: number; kind: RoundDef['kind'] }
+  | { type: 'gameOver' }
+  | { type: 'victory' };

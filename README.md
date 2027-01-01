@@ -1,2 +1,82 @@
-# level64
-remake of Round42 DOS game
+# LEVEL 64
+
+Shoot 'em up arcade in stile anni '80, giocabile nel browser e installabile come PWA, anche su
+smartphone. È un omaggio a **Round 42** (Mike Pooler / Elven Software Company, DOS, 1986): ne
+riprende lo schema di gioco con codice, grafica e suoni originali.
+
+**▶ Gioca: <https://mad4j.github.io/level64/>**
+
+## Il gioco
+
+- 42 round: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 4 round e il
+  boss finale _Overlord_.
+- La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica a ogni
+  nuovo round).
+- Nave e carica extra ogni 7500 punti; classifica locale e ripresa dal settore raggiunto.
+- Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
+- Funziona offline una volta caricato.
+
+## Comandi
+
+| Azione          | Tastiera      | Touch                   | Gamepad |
+| --------------- | ------------- | ----------------------- | ------- |
+| Muovi           | Frecce / WASD | Trascina ovunque        | Stick   |
+| Spara           | Spazio / Z    | Automatico              | A       |
+| Phasor          | X / Shift     | Pulsante o secondo dito | B / X   |
+| Pausa           | P / Esc       | Pulsante pausa          | Start   |
+| Muto            | M             | Opzioni                 | —       |
+| Autodistruzione | Backspace     | —                       | —       |
+
+Con il mouse: trascina per muovere e sparare, tasto destro per il phasor.
+
+## Installazione su smartphone
+
+- **Android / Chrome:** apri il gioco e scegli _Installa_ nel menu del titolo.
+- **iPhone / iPad (Safari):** _Condividi_ → _Aggiungi alla schermata Home_.
+
+## Sviluppo
+
+Richiede Node.js 22.12 o successivo (la CI usa la versione in `.nvmrc`).
+
+```bash
+npm ci
+npm run dev        # server di sviluppo
+npm run check      # lint, typecheck, test unitari e build
+npx playwright install --with-deps chromium webkit
+npm run test:e2e   # test end-to-end su Android, iOS e desktop emulati
+npm run icons      # rigenera le icone della PWA
+```
+
+### Struttura
+
+```
+src/
+  game/     simulazione deterministica a passo fisso, senza dipendenze dal DOM
+  render/   disegno su canvas (sprite, sfondi, effetti, HUD)
+  audio/    sintetizzatore WebAudio, effetti e musica
+  input/    tastiera, touch/mouse e gamepad
+  ui/       menu e stili
+  app/      collega simulazione, grafica, audio e input
+  data/     impostazioni e classifica (localStorage)
+  content/  sprite in pixel art
+  engine/   game loop, RNG, utilità matematiche
+  i18n/     testi in italiano e inglese
+  pwa/      service worker, installazione, wake lock
+tests/
+  unit/     Vitest: regole, generazione dei livelli, salvataggi
+  e2e/      Playwright: avvio, pausa, opzioni, offline
+```
+
+La simulazione (`game/`) non conosce grafica né audio: emette eventi che l'app traduce in effetti.
+Per questo i test possono giocare tutti i 42 round senza browser.
+
+## Pubblicazione
+
+Ogni push su `main` esegue la CI e, se tutto passa, pubblica `dist/` su GitHub Pages
+(`.github/workflows/deploy.yml`). Nelle impostazioni del repository, _Pages → Source_ deve essere
+_GitHub Actions_.
+
+## Licenza
+
+[MIT](LICENSE). Il font [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) è
+distribuito con licenza SIL Open Font License. LEVEL 64 non è affiliato agli autori di Round 42.

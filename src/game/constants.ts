@@ -1,0 +1,51 @@
+/** Logical resolution of the playfield. Rendering scales this up to the screen. */
+export const WORLD_WIDTH = 192;
+export const WORLD_HEIGHT = 256;
+
+/** Playable area inside the neon frame (HUD lives above it). */
+export const FIELD = {
+  left: 3,
+  right: WORLD_WIDTH - 3,
+  top: 17,
+  bottom: WORLD_HEIGHT - 3,
+} as const;
+
+export const TOTAL_ROUNDS = 42;
+export const WARP_EVERY = 4;
+
+export const PLAYER = {
+  speed: 100,
+  width: 13,
+  height: 9,
+  /** Collision box is intentionally smaller than the sprite to be forgiving. */
+  hitHalfWidth: 4,
+  hitHalfHeight: 3,
+  spawnX: WORLD_WIDTH / 2,
+  spawnY: FIELD.bottom - 12,
+  /** Fixed screen height of the ship inside warp tunnels. */
+  warpY: 212,
+  regenSeconds: 1.6,
+  invulnerableSeconds: 1.5,
+} as const;
+
+export const WEAPONS = {
+  bulletSpeed: 330,
+  maxBullets: 2,
+  fireInterval: 0.17,
+  phasorFreeze: 0.18,
+  phasorBossDamage: 6,
+} as const;
+
+export const RULES = {
+  startingSpareShips: 2,
+  startingPhasors: 1,
+  bonusEvery: 7500,
+  maxSpareShips: 9,
+  maxPhasors: 9,
+} as const;
+
+export const TIMING = {
+  intro: 2.2,
+  clear: 3,
+  gameOverDelay: 1.8,
+} as const;

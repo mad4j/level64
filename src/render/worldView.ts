@@ -1,0 +1,190 @@
+import { expandRows, SPRITES } from '../content/sprites';
+import { Rng } from '../engine/rng';
+import { FIELD, PLAYER } from '../game/constants';
+import { NEON, SPECIES } from '../game/species';
+import type { World } from '../game/world';
+import { warpCenterAt } from '../game/warp';
+import type { SpriteCache, CachedSprite } from './spriteCache';
+
+export const PLAYER_COLORS = ['#e8f4ff', NEON.cyan] as const;
+
+/** Random directions used to scatter the ship's pixels while it reassembles. */
+const SHARDS = (() => {
+  const rng = new Rng(13);
+  return expandRows(SPRITES.player, 0).flatMap((row, y) =>
+    Array.from(row).flatMap((char, x) =>
+      char === '.'
+        ? []
+        : [{ x: x - 6, y: y - 4, angle: rng.range(0, Math.PI * 2), reach: rng.range(14, 46) }],
+    ),
+  );
+})();
+
+export function drawSprite(
+  ctx: CanvasRenderingContext2D,
+  sprite: CachedSprite,
+  x: number,
+  y: number,
+  scale: number,
+  zoom = 1,
+): void {
+  const w = sprite.w * zoom;
+  const h = sprite.h * zoom;
+  // Snap to device pixels to keep the pixel art crisp while it moves.
+  const left = Math.round((x - w / 2) * scale) / scale;
+  const top = Math.round((y - h / 2) * scale) / scale;
+  ctx.drawImage(sprite.image, left, top, w, h);
+}
+
+export class WorldView {
+  private time = 0;
+
+  constructor(private readonly sprites: SpriteCache) {}
+
+  update(dt: number): void {
+    this.time += dt;
+  }
+
+  draw(ctx: CanvasRenderingContext2D, world: World, scale: number): void {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(FIELD.left, FIELD.top, FIELD.right - FIELD.left, FIELD.bottom - FIELD.top);
+    ctx.clip();
+    if (world.warp) this.drawTunnel(ctx, world);
+    this.drawEnemies(ctx, world, scale);
+    this.drawProjectiles(ctx, world);
+    this.drawPlayer(ctx, world, scale);
+    ctx.restore();
+  }
+
+  private drawEnemies(ctx: CanvasRenderingContext2D, world: World, scale: number): void {
+    for (const enemy of world.enemies) {
+      if (!enemy.visible) continue;
+      const species = SPECIES[enemy.species];
+      const frame = (Math.floor(this.time * 4 + enemy.index * 0.35) % 2) as 0 | 1;
+      const colors = species.palettes[enemy.palette]!;
+      const sprite = this.sprites.get(species.sprite, frame, colors, enemy.flash > 0);
+      drawSprite(ctx, sprite, enemy.x, enemy.y, scale);
+    }
+  }
+
+  private drawProjectiles(ctx: CanvasRenderingContext2D, world: World): void {
+    ctx.globalCompositeOperation = 'lighter';
+    for (const shot of world.playerShots) {
+      ctx.fillStyle = 'rgba(46, 230, 255, 0.35)';
+      ctx.fillRect(shot.x - 1.5, shot.y - 3, 3, 9);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(shot.x - 0.5, shot.y - 3, 1, 6);
+    }
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 30);
+    for (const shot of world.enemyShots) {
+      ctx.fillStyle = 'rgba(255, 61, 242, 0.8)';
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, 2.4 + pulse * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pulse > 0.5 ? '#ffffff' : NEON.yellow;
+      ctx.fillRect(shot.x - 1.2, shot.y - 1.2, 2.4, 2.4);
+    }
+    ctx.fillStyle = NEON.orange;
+    for (const piece of world.shrapnel) ctx.fillRect(piece.x - 1, piece.y - 1, 2, 2);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  private drawPlayer(ctx: CanvasRenderingContext2D, world: World, scale: number): void {
+    const p = world.player;
+    if (!p.alive) return;
+
+    if (p.regen > 0) {
+      const spread = p.regen / PLAYER.regenSeconds;
+      for (const shard of SHARDS) {
+        const distance = shard.reach * spread * spread;
+        ctx.fillStyle = spread > 0.35 ? NEON.cyan : '#e8f4ff';
+        ctx.fillRect(
+          p.x + shard.x + Math.cos(shard.angle) * distance - 0.5,
+          p.y + shard.y + Math.sin(shard.angle) * distance - 0.5,
+          1,
+          1,
+        );
+      }
+      return;
+    }
+
+    if (p.invulnerable > 0) {
+      ctx.strokeStyle = NEON.cyan;
+      ctx.lineWidth = 0.5;
+      ctx.globalAlpha = 0.35 + 0.35 * Math.sin(this.time * 20);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Flickering engine exhaust.
+    const flame = (world.warp ? 7 : 3) + Math.sin(this.time * 45) * 1.5;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255, 154, 61, 0.8)';
+    ctx.fillRect(p.x - 1.5, p.y + 4, 3, flame);
+    ctx.fillStyle = NEON.yellow;
+    ctx.fillRect(p.x - 0.5, p.y + 4, 1, flame * 0.7);
+    ctx.globalCompositeOperation = 'source-over';
+
+    drawSprite(ctx, this.sprites.get('player', 0, PLAYER_COLORS), p.x, p.y, scale);
+  }
+
+  private drawTunnel(ctx: CanvasRenderingContext2D, world: World): void {
+    const { track, distance } = world.warp!;
+    const shipY = world.player.y;
+    const samples: { y: number; left: number; right: number }[] = [];
+    for (let y = FIELD.top; y <= FIELD.bottom + 3; y += 3) {
+      const center = warpCenterAt(track, distance + shipY - y);
+      samples.push({ y, left: center - track.halfWidth, right: center + track.halfWidth });
+    }
+
+    const wall = (edge: number, side: 'left' | 'right'): void => {
+      ctx.beginPath();
+      ctx.moveTo(edge, FIELD.top);
+      for (const s of samples) ctx.lineTo(s[side], s.y);
+      ctx.lineTo(edge, FIELD.bottom + 3);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(58, 8, 90, 0.92)';
+      ctx.fill();
+    };
+    wall(FIELD.left, 'left');
+    wall(FIELD.right, 'right');
+
+    // Ribs rushing past on the walls give the sense of speed.
+    const offset = distance % 20;
+    ctx.strokeStyle = 'rgba(185, 107, 255, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let y = FIELD.top + offset; y < FIELD.bottom; y += 20) {
+      const center = warpCenterAt(track, distance + shipY - y);
+      ctx.moveTo(FIELD.left, y - 9);
+      ctx.lineTo(center - track.halfWidth - 2, y);
+      ctx.moveTo(FIELD.right, y - 9);
+      ctx.lineTo(center + track.halfWidth + 2, y);
+    }
+    ctx.stroke();
+
+    for (const side of ['left', 'right'] as const) {
+      ctx.beginPath();
+      for (const s of samples) ctx.lineTo(s[side], s.y);
+      ctx.strokeStyle = 'rgba(46, 230, 255, 0.35)';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.strokeStyle = NEON.cyan;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    const exitY = shipY - (track.length - distance);
+    if (exitY > FIELD.top) {
+      const center = warpCenterAt(track, track.length);
+      ctx.fillStyle = NEON.yellow;
+      for (let x = center - track.halfWidth; x < center + track.halfWidth - 2; x += 8) {
+        ctx.fillRect(x, exitY, 4, 2);
+        ctx.fillRect(x + 4, exitY + 2, 4, 2);
+      }
+    }
+  }
+}
