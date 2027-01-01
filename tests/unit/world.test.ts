@@ -482,6 +482,26 @@ describe('trench bonus level', () => {
     expect(runUntil(world, () => Math.abs(attacker!.y - line) < 2, up, 1)).toBe(true);
   });
 
+  it('replaces a destroyed pursuer shortly after', () => {
+    const world = trench();
+    const pursuers = (): Enemy[] => world.enemies.filter((e) => e.species === 'interceptors');
+    world.inventory.phasors = 1;
+    world.enemies = pursuers();
+    world.update(STEP, { ...idle, phasor: true });
+    expect(pursuers()).toHaveLength(2);
+
+    for (let t = 0; t < TRENCH.replaceAfter - 0.1; t += STEP) world.update(STEP, idle);
+    expect(pursuers()).toHaveLength(2);
+    expect(runUntil(world, () => pursuers().length === 3, undefined, 0.5)).toBe(true);
+    expect(new Set(pursuers().map((e) => e.index))).toEqual(new Set([0, 1, 2]));
+
+    // It comes up from below the field and takes its place in the wedge.
+    const replacement = pursuers().at(-1)!;
+    expect(replacement.y).toBeGreaterThan(FIELD.bottom);
+    expect(runUntil(world, () => replacement.mode === 'formation', undefined, 3)).toBe(true);
+    expect(replacement.y).toBeLessThan(FIELD.bottom);
+  });
+
   it('fires at the ship from turrets on both sides', () => {
     const world = trench();
     const sides = new Set<number>();
