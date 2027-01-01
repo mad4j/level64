@@ -62,6 +62,17 @@ export const TRENCH = {
   /** How far below the ship the pursuers fly, and how far apart. */
   tail: 40,
   spread: 24,
+  /** How far ahead of its wingmen the middle pursuer flies. */
+  lead: 10,
+  /** The pursuers never go above the lower third of the field. */
+  ceiling: FIELD.bottom - (FIELD.bottom - FIELD.top) / 3,
+  /** Highest line the wingmen hold formation on, however far the ship flies. */
+  station: FIELD.bottom - 36,
+  /** Average seconds between two attempts of a pursuer to close in. */
+  approachEvery: 4,
+  approachSpeed: 65,
+  /** How far short of the ship an attempt stops. */
+  approachGap: 14,
   turretEvery: 1.1,
   /** No new turrets in the last seconds of the run. */
   clearRun: 3,

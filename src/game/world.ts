@@ -112,6 +112,7 @@ export class World {
   private diveCooldown = 0;
   private minionTimer = 0;
   private turretTimer = 0;
+  private approachTimer = 0;
   private volley = 0;
 
   constructor(options: WorldOptions = {}) {
@@ -317,12 +318,14 @@ export class World {
     this.trench = { distance: 0 };
     this.survivalLeft = def.seconds;
     this.turretTimer = 0.5;
+    this.approachTimer = 2;
     this.player.x = PLAYER.spawnX;
     this.player.y = TRENCH.lowest;
     // Three pursuers close in from behind.
     for (let i = 0; i < 3; i++) {
       const x = WORLD_WIDTH / 2 + (i - 1) * TRENCH.spread;
-      const enemy = this.spawn('interceptors', x, TRENCH.lowest + TRENCH.tail, i);
+      const y = TRENCH.lowest + TRENCH.tail - (i === 1 ? TRENCH.lead : 0);
+      const enemy = this.spawn('interceptors', x, y, i);
       // They take turns to open fire.
       enemy.timer = 1 + i * 0.7;
       enemy.y = FIELD.bottom + 20;
@@ -594,7 +597,23 @@ export class World {
     }
     // Turrets left behind are gone for good.
     this.enemies = this.enemies.filter((e) => e.y < FIELD.bottom + e.halfH);
+    this.sendPursuer(dt);
     this.fireTrench(dt);
+  }
+
+  /** Now and then one pursuer leaves the formation and tries to close in on the ship. */
+  private sendPursuer(dt: number): void {
+    this.approachTimer -= dt;
+    const p = this.player;
+    if (this.approachTimer > 0 || !p.alive) return;
+    const pursuers = this.enemies.filter((e) => e.species === 'interceptors');
+    if (pursuers.length === 0 || pursuers.some((e) => e.mode !== 'formation')) return;
+    this.approachTimer = TRENCH.approachEvery * this.rng.range(0.7, 1.3);
+    const pursuer = this.rng.pick(pursuers);
+    pursuer.mode = 'attacking';
+    // It aims where the ship is now, so it can be dodged.
+    pursuer.homeX = p.x;
+    pursuer.homeY = Math.max(p.y + TRENCH.approachGap, TRENCH.ceiling + pursuer.halfH);
   }
 
   private spawnTurrets(dt: number): void {
@@ -617,7 +636,8 @@ export class World {
     for (const e of this.enemies) {
       e.timer -= dt;
       if (e.timer > 0 || this.enemyShots.length >= this.rules.maxEnemyBullets) continue;
-      if (e.species === 'interceptors') {
+      // No point-blank shots from an attacker either.
+      if (e.species === 'interceptors' && e.mode === 'formation') {
         // Straight up the screen, from behind the ship.
         this.enemyShots.push({ x: e.x, y: e.y - e.halfH, vx: 0, vy: -speed * 0.55, ttl: 10 });
         e.timer = TRENCH.pursuerReload * this.rng.range(0.8, 1.2);

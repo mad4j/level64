@@ -113,17 +113,20 @@ function plunge(e: Enemy, { dt, speed, player }: MovementContext): void {
   }
 }
 
-/** Flies back to its place, which may be moving, and takes it again. */
-function rejoin(e: Enemy, x: number, y: number, step: number): void {
+/** Flies one step towards a point. Returns true, without moving, once it is within reach. */
+function flyTo(e: Enemy, x: number, y: number, step: number): boolean {
   const dx = x - e.x;
   const dy = y - e.y;
   const distance = Math.hypot(dx, dy);
-  if (distance <= step) {
-    e.mode = 'formation';
-  } else {
-    e.x += (dx / distance) * step;
-    e.y += (dy / distance) * step;
-  }
+  if (distance <= step) return true;
+  e.x += (dx / distance) * step;
+  e.y += (dy / distance) * step;
+  return false;
+}
+
+/** Flies back to its place, which may be moving, and takes it again. */
+function rejoin(e: Enemy, x: number, y: number, step: number): void {
+  if (flyTo(e, x, y, step)) e.mode = 'formation';
 }
 
 type Mover = (e: Enemy, ctx: MovementContext) => void;
@@ -360,13 +363,27 @@ const MOVERS: Record<MovementId, Mover> = {
     e.y += (dy / distance) * pace * dt;
   },
 
-  /** Wingmen on the ship's tail, which never catch up with it. */
+  /**
+   * A wedge on the ship's tail, the middle one ahead. An attacker flies to the point
+   * held in `homeX` and `homeY`, then falls back into place.
+   */
   pursue(e, { dt, player }) {
+    if (e.mode === 'attacking') {
+      if (flyTo(e, e.homeX, e.homeY, TRENCH.approachSpeed * dt)) e.mode = 'returning';
+      return;
+    }
     const reach = TRENCH.wall + TRENCH.spread + e.halfW;
     const center = clamp(player.x, FIELD.left + reach, FIELD.right - reach);
     const x = center + (e.index - 1) * TRENCH.spread;
-    e.x += clamp(x - e.x, -55 * dt, 55 * dt);
-    e.y += clamp(player.y + TRENCH.tail - e.y, -70 * dt, 70 * dt);
+    const line = Math.max(player.y + TRENCH.tail, TRENCH.station);
+    const y = line - (e.index === 1 ? TRENCH.lead : 0);
+    if (e.mode === 'returning') {
+      rejoin(e, x, y, TRENCH.approachSpeed * dt);
+    } else {
+      e.x += clamp(x - e.x, -55 * dt, 55 * dt);
+      e.y += clamp(y - e.y, -70 * dt, 70 * dt);
+    }
+    // Out of the way of a ship falling back on it.
     e.y = Math.max(e.y, player.y + TRENCH.tail * 0.6);
   },
 
