@@ -104,7 +104,7 @@ export const LIFE = {
   left: (WORLD_WIDTH - (LIFE_COLUMNS - 1) * LIFE_PITCH) / 2,
   top: FIELD.top + 12,
   /** Seconds between two generations. */
-  generation: 1.2,
+  generation: 0.6,
 } as const;
 
 /** Mushrooms standing between the ship and the enemies of some levels. */
