@@ -2,7 +2,7 @@ import { Music, type Track } from '../audio/music';
 import { playSound } from '../audio/sfx';
 import { Synth } from '../audio/synth';
 import { ScoreBoard } from '../data/scores';
-import { loadSettings, saveSettings, type Settings } from '../data/settings';
+import { defaultSettings, loadSettings, saveSettings, type Settings } from '../data/settings';
 import { createStore } from '../data/storage';
 import { startLoop } from '../engine/loop';
 import { WORLD_WIDTH } from '../game/constants';
@@ -278,6 +278,11 @@ export class App {
       },
       change: (settings) => {
         this.change(settings);
+      },
+      resetData: () => {
+        this.scores.reset();
+        this.recordPending = false;
+        this.change(defaultSettings(navigator.languages));
       },
     };
   }

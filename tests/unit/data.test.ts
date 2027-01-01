@@ -98,3 +98,14 @@ describe('settings', () => {
     expect(loadSettings(store, ['en-US'])).toEqual(defaultSettings(['en-US']));
   });
 });
+
+describe('reset', () => {
+  it('erases high scores and the level reached', () => {
+    const board = new ScoreBoard(storeFor());
+    board.add({ name: 'ABC', score: 100, level: 2 });
+    board.recordLevel(9);
+    board.reset();
+    expect(board.list()).toEqual([]);
+    expect(board.reached()).toBe(1);
+  });
+});

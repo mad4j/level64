@@ -66,6 +66,12 @@ export class ScoreBoard {
       : 1;
   }
 
+  /** Erases the high score table and the level reached. */
+  reset(): void {
+    this.store.remove(SCORES_KEY);
+    this.store.remove(PROGRESS_KEY);
+  }
+
   recordLevel(level: number): void {
     if (level > this.reached()) this.store.write(PROGRESS_KEY, level);
   }

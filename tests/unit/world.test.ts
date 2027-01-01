@@ -62,6 +62,13 @@ describe('World', () => {
     expect(world.playerShots).toHaveLength(0);
   });
 
+  it('loses the collected gems when the ship is destroyed', () => {
+    const world = playing();
+    world.inventory.gems = 4;
+    world.update(STEP, { ...idle, selfDestruct: true });
+    expect(world.inventory.gems).toBe(0);
+  });
+
   it('spends a phasor charge to vaporise one enemy', () => {
     const world = playing();
     const before = world.enemies.length;

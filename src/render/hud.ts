@@ -20,7 +20,6 @@ export class Hud {
 
   draw(ctx: CanvasRenderingContext2D, world: World, hiScore: number, scale: number): void {
     this.drawBar(ctx, world, hiScore, scale);
-    this.drawFrame(ctx);
     this.drawMeters(ctx, world);
     this.drawAnnouncement(ctx, world);
   }
@@ -74,7 +73,8 @@ export class Hud {
     ctx.fill();
   }
 
-  private drawFrame(ctx: CanvasRenderingContext2D): void {
+  /** Drawn apart from the rest, as part of the scenery. */
+  drawFrame(ctx: CanvasRenderingContext2D): void {
     const w = FIELD.right - FIELD.left;
     const h = FIELD.bottom - FIELD.top;
     ctx.strokeStyle = 'rgba(91, 134, 255, 0.35)';
@@ -119,12 +119,17 @@ export class Hud {
     const def = world.def;
 
     if (phase === 'intro' && phaseTime < TIMING.intro - 0.2) {
-      line(
-        world.bonus ? this.t('hud.bonus') : this.t('hud.level', { n: level }),
-        148,
-        10,
-        NEON.yellow,
-      );
+      if (world.bonus) {
+        // Stacked from the bottom up, with "BONUS" much bigger than the other word.
+        let y = 157;
+        for (const word of this.t('hud.bonus').split(' ').reverse()) {
+          const size = word === 'BONUS' ? 22 : 10;
+          line(word, y - size / 2, size, NEON.yellow);
+          y -= size + 5;
+        }
+      } else {
+        line(this.t('hud.level', { n: level }), 148, 10, NEON.yellow);
+      }
       if (def.kind === 'warp') {
         line(this.t('hud.warp'), 164, 8, NEON.cyan);
         line(this.t('hud.warpHint'), 178, 5, NEON.white);
@@ -140,6 +145,7 @@ export class Hud {
       const title = world.bonus ? 'hud.bonusClear' : 'hud.clear';
       line(this.t(def.kind === 'warp' ? 'hud.warpClear' : title), 110, 8, NEON.green);
       if (def.kind !== 'warp') {
+        line(SPECIES[def.species].name, 96, 7, NEON.magenta);
         const percent = shots === 0 ? 0 : Math.round((hits / shots) * 100);
         line(this.t('hud.shots', { n: shots }), 130, 6, NEON.white);
         line(this.t('hud.hits', { n: hits }), 142, 6, NEON.white);
