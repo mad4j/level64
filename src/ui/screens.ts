@@ -1,11 +1,14 @@
 import type { HighScore } from '../data/scores';
 import type { Settings } from '../data/settings';
+import { TOTAL_LEVELS } from '../game/constants';
+import { TRIBUTES } from '../game/levels';
+import { SPECIES } from '../game/species';
 import { LANGUAGES, type MessageKey, type Translate } from '../i18n';
 import type { PwaState } from '../pwa';
 import { h } from './dom';
 
 export type ScreenId =
-  'title' | 'playing' | 'paused' | 'options' | 'help' | 'scores' | 'over' | 'victory';
+  'title' | 'playing' | 'paused' | 'options' | 'help' | 'scores' | 'over' | 'victory' | 'wizard';
 
 export interface RunSummary {
   score: number;
@@ -23,6 +26,8 @@ export interface ScreenContext {
   /** True if the finished run still has to be entered in the high score table. */
   isRecord: () => boolean;
   play: (level: number) => void;
+  /** Starts a test run from any level, or from one of the bonus levels. */
+  playWizard: (level: number, bonus?: number) => void;
   resume: () => void;
   quit: () => void;
   open: (screen: ScreenId) => void;
@@ -43,9 +48,16 @@ const button = (label: string, action: () => void, className = ''): HTMLButtonEl
 const panel = (title: string, ...children: (Node | false | null)[]): HTMLElement =>
   h('section', { class: 'panel' }, h('h2', {}, title), ...children);
 
+/** Taps on the version number that reveal the wizard mode. */
+const WIZARD_TAPS = 5;
+
 const title: Builder = (ctx) => {
   const { t, pwa } = ctx;
   const reached = ctx.reached();
+  let taps = 0;
+  const onVersionTap = (): void => {
+    if (++taps === WIZARD_TAPS) ctx.open('wizard');
+  };
   return h(
     'section',
     { class: 'title' },
@@ -83,7 +95,13 @@ const title: Builder = (ctx) => {
       { class: 'repo', href: REPOSITORY_URL, target: '_blank', rel: 'noopener noreferrer' },
       REPOSITORY_URL,
     ),
-    h('p', { class: 'version' }, `v${__APP_VERSION__} build ${__APP_BUILD__}`),
+    h(
+      'p',
+      { class: 'version', onClick: onVersionTap },
+      `v${__APP_VERSION__}`,
+      h('br'),
+      `build ${__APP_BUILD__}`,
+    ),
   );
 };
 
@@ -216,6 +234,27 @@ const scores: Builder = (ctx) => {
   );
 };
 
+/** Hidden level selector, for testing. */
+const wizard: Builder = (ctx) =>
+  panel(
+    ctx.t('wizard.title'),
+    h(
+      'div',
+      { class: 'levels' },
+      ...Array.from({ length: TOTAL_LEVELS }, (_, i) =>
+        button(String(i + 1), () => {
+          ctx.playWizard(i + 1);
+        }),
+      ),
+    ),
+    ...TRIBUTES.map((def, i) =>
+      button(`Bonus ${'species' in def ? SPECIES[def.species].name : i + 1}`, () => {
+        ctx.playWizard(1, i);
+      }),
+    ),
+    button(ctx.t('menu.back'), ctx.back, 'primary'),
+  );
+
 const stats = (ctx: ScreenContext): HTMLElement => {
   const { score, level, accuracy } = ctx.summary();
   const row = (label: MessageKey, value: string): HTMLElement =>
@@ -276,6 +315,7 @@ const BUILDERS: Record<Exclude<ScreenId, 'playing'>, Builder> = {
   options,
   help,
   scores,
+  wizard,
   over: (ctx) => endScreen(ctx, ctx.t('over.title')),
   victory: (ctx) => endScreen(ctx, ctx.t('victory.title'), h('p', {}, ctx.t('victory.text'))),
 };

@@ -45,7 +45,7 @@ export const RULES = {
   /** Extra points for wiping out a bonus level. */
   tributeClearBonus: 5000,
   /** Gems needed to play a bonus level. */
-  gemsPerBonus: 6,
+  gemsPerBonus: 5,
 } as const;
 
 export const GEM = {
