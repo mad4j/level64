@@ -12,6 +12,8 @@ export default defineConfig({
   },
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? 'dev'),
+    // The GitHub Actions run number, which grows with every deploy.
+    __APP_BUILD__: JSON.stringify(process.env.GITHUB_RUN_NUMBER ?? 'dev'),
   },
   plugins: [
     VitePWA({

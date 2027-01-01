@@ -14,9 +14,9 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   ai classici arcade (Space Invaders, Galaga, Centipede, Pac-Man), fuori dal conteggio dei 64:
   difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
   azzerano quando l'astronave viene distrutta.
-- La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica a ogni
-  nuovo livello).
-- Nave e carica extra ogni 15000 punti; classifica locale e ripresa dal settore raggiunto.
+- La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica per ogni
+  livello finito).
+- Nave extra ogni 15000 punti; classifica locale e ripresa dal settore raggiunto.
 - Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
 - Dalle opzioni: modalità a sfondo bianco e toni di grigio con effetto disegno a mano, e
   azzeramento dei dati salvati (classifica, livello raggiunto e impostazioni).
@@ -82,7 +82,8 @@ Per questo i test possono giocare tutti i 64 livelli senza browser.
 ## Pubblicazione
 
 Ogni push su `main` esegue la CI e, se tutto passa, pubblica `dist/` su GitHub Pages
-(`.github/workflows/deploy.yml`). Nelle impostazioni del repository, _Pages → Source_ deve essere
+(`.github/workflows/deploy.yml`). Il menu del titolo mostra versione e build (il numero
+dell'esecuzione di GitHub Actions; `dev` in locale). Nelle impostazioni del repository, _Pages → Source_ deve essere
 _GitHub Actions_.
 
 ## Licenza

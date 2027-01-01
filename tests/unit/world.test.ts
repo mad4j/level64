@@ -94,12 +94,12 @@ describe('World', () => {
     expect(world.totalStats.shots).toBe(shots);
   });
 
-  it('awards an extra ship and phasor every bonus threshold', () => {
+  it('awards an extra ship, but no phasor, every bonus threshold', () => {
     const world = playing();
     const { spareShips, phasors } = world.inventory;
     expect(world.inventory.addScore(RULES.bonusEvery * 2)).toBe(2);
     expect(world.inventory.spareShips).toBe(spareShips + 2);
-    expect(world.inventory.phasors).toBe(phasors + 2);
+    expect(world.inventory.phasors).toBe(phasors);
   });
 
   it('never lets the ship leave the playfield', () => {

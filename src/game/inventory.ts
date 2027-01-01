@@ -15,7 +15,6 @@ export class Inventory {
     while (this.score >= this.nextBonus) {
       this.nextBonus += RULES.bonusEvery;
       this.spareShips = Math.min(RULES.maxSpareShips, this.spareShips + 1);
-      this.addPhasor();
       earned++;
     }
     return earned;
