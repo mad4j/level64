@@ -176,15 +176,5 @@ export class WorldView {
       ctx.lineWidth = 1;
       ctx.stroke();
     }
-
-    const exitY = shipY - (track.length - distance);
-    if (exitY > FIELD.top) {
-      const center = warpCenterAt(track, track.length);
-      ctx.fillStyle = NEON.yellow;
-      for (let x = center - track.halfWidth; x < center + track.halfWidth - 2; x += 8) {
-        ctx.fillRect(x, exitY, 4, 2);
-        ctx.fillRect(x + 4, exitY + 2, 4, 2);
-      }
-    }
   }
 }

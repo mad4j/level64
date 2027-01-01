@@ -207,6 +207,10 @@ body {
   padding-right: 6px;
 }
 
+.logo-digits {
+  font-size: 1.25em;
+}
+
 .tagline {
   font-size: 9px;
   color: var(--cyan);

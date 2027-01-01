@@ -1,5 +1,5 @@
 /**
- * Original pixel art for LEVEL 64.
+ * Original pixel art for LEVEL64.
  *
  * Each frame is a list of rows. Characters map to palette slots:
  *   '#' primary   '+' secondary   'o' highlight   '-' shadow   '.' transparent

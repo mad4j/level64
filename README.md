@@ -1,4 +1,4 @@
-# LEVEL 64
+# LEVEL64
 
 Shoot 'em up arcade in stile anni '80, giocabile nel browser e installabile come PWA, anche su
 smartphone. È un omaggio a **Round 42** (Mike Pooler / Elven Software Company, DOS, 1986): ne
@@ -79,4 +79,4 @@ _GitHub Actions_.
 ## Licenza
 
 [MIT](LICENSE). Il font [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) è
-distribuito con licenza SIL Open Font License. LEVEL 64 non è affiliato agli autori di Round 42.
+distribuito con licenza SIL Open Font License. LEVEL64 non è affiliato agli autori di Round 42.

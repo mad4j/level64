@@ -45,7 +45,7 @@ const title: Builder = (ctx) => {
   return h(
     'section',
     { class: 'title' },
-    h('h1', { class: 'logo' }, 'LEVEL 64'),
+    h('h1', { class: 'logo' }, 'LEVEL', h('span', { class: 'logo-digits' }, '64')),
     h('p', { class: 'tagline' }, t('title.tagline')),
     h(
       'nav',
