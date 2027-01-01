@@ -88,6 +88,7 @@ export function playSound(synth: Synth, event: GameEvent): void {
       break;
     case 'score':
     case 'formationArrived':
+    case 'wizardDone':
       break;
   }
 }

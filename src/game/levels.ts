@@ -103,7 +103,7 @@ export function levelDef(level: number): LevelDef {
 
 /**
  * Bonus levels in homage to arcade classics. They are unlocked by collecting gems,
- * take turns, are not numbered among the game levels and always run at top
+ * picked at random, are not numbered among the game levels and always run at top
  * difficulty.
  */
 export const TRIBUTES: readonly LevelDef[] = [
@@ -111,6 +111,7 @@ export const TRIBUTES: readonly LevelDef[] = [
   formation('raiders', 'grid', 26),
   formation('centipede', 'chain', 30),
   formation('ghosts', 'grid', 16),
+  formation('boulders', 'scatter', 6),
 ];
 
 export interface Difficulty {

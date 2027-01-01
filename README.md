@@ -11,7 +11,8 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
 - 64 livelli: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 8 livelli e il
   boss finale _Overlord_.
 - In ogni livello, tranne i warp, cade una gemma: raccolte 5 si gioca un livello bonus di tributo
-  ai classici arcade (Space Invaders, Galaga, Centipede, Pac-Man), fuori dal conteggio dei 64:
+  ai classici arcade (Space Invaders, Galaga, Centipede, Pac-Man, Asteroids) scelto a caso, fuori
+  dal conteggio dei 64:
   difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
   azzerano quando l'astronave viene distrutta.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica per ogni
@@ -79,7 +80,8 @@ tests/
 ### Modalità wizard
 
 Per i test: nella schermata titolo tocca (o clicca) 5 volte il numero di versione. Si può partire da
-qualsiasi livello, bonus compresi; queste partite non entrano in classifica né aggiornano il livello
+qualsiasi livello, bonus compresi, con il massimo di navi e cariche phasor; finito il livello (superato
+o perso) si torna al menu wizard. Queste partite non entrano in classifica né aggiornano il livello
 raggiunto.
 
 La simulazione (`game/`) non conosce grafica né audio: emette eventi che l'app traduce in effetti.

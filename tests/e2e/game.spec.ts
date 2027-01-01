@@ -115,6 +115,11 @@ test('hides a wizard mode that leaves no trace in the progress', async ({ page }
     .click();
   await expect(app).toHaveAttribute('data-screen', 'playing');
 
+  // Losing the only life of the bonus level ends the run.
+  await expect(app).toHaveAttribute('data-phase', 'playing');
+  await page.keyboard.press('Backspace');
+  await expect(app).toHaveAttribute('data-screen', 'wizard');
+
   expect(errors).toEqual([]);
 });
 

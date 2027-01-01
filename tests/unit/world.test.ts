@@ -181,16 +181,17 @@ describe('World', () => {
     const world = new World({ seed: 2, invulnerable: true });
     world.newGame();
     runUntil(world, () => world.phase === 'playing');
-    for (const [turn, tribute] of TRIBUTES.slice(0, 2).entries()) {
+    for (const turn of [0, 1]) {
       world.inventory.gems = RULES.gemsPerBonus - 1;
       expect(catchGem(world)).toBe(true);
       const { level } = world;
       clearLevel(world);
-      expect({ turn, level: world.level, def: world.def }).toEqual({
+      expect({ turn, level: world.level, bonus: world.bonus }).toEqual({
         turn,
         level,
-        def: tribute,
+        bonus: true,
       });
+      expect(TRIBUTES).toContain(world.def);
       expect(world.inventory.gems).toBe(0);
       clearLevel(world);
       expect({ level: world.level, bonus: world.bonus }).toEqual({
@@ -210,6 +211,92 @@ describe('World', () => {
       runUntil(world, () => !world.bonus);
       expect({ level: world.level, bonus: world.bonus }).toEqual({ level: 2, bonus: false });
     });
+  });
+
+  it('picks the bonus level at random', () => {
+    const picked = new Set(
+      Array.from({ length: 40 }, (_, seed) => {
+        const world = new World({ seed, invulnerable: true });
+        world.newGame();
+        runUntil(world, () => world.phase === 'playing');
+        world.inventory.gems = RULES.gemsPerBonus;
+        clearLevel(world);
+        return world.def;
+      }),
+    );
+    expect(picked).toEqual(new Set(TRIBUTES));
+  });
+
+  it.each([
+    ['level', null],
+    ['bonus level', 0],
+  ])('ends a fully armed wizard run after its %s', (_, bonus) => {
+    const world = new World({ seed: 1, invulnerable: true });
+    world.newGame(3, bonus, true);
+    expect(world.inventory.spareShips).toBe(RULES.maxSpareShips);
+    expect(world.inventory.phasors).toBe(RULES.maxPhasors);
+
+    runUntil(world, () => world.phase === 'playing');
+    world.enemies.length = 0;
+    const events: string[] = [];
+    for (let i = 0; i < 1200; i++) {
+      world.update(STEP, idle);
+      events.push(...world.drainEvents().map((e) => e.type));
+    }
+    expect(events.filter((type) => type === 'wizardDone')).toHaveLength(1);
+    expect(events).not.toContain('levelStart');
+    expect(world.phase).toBe('over');
+  });
+
+  it('ends a wizard run, without a game over, when the last ship is lost', () => {
+    const world = new World({ seed: 1 });
+    world.newGame(1, null, true);
+    runUntil(world, () => world.phase === 'playing');
+    world.inventory.spareShips = 0;
+    world.update(STEP, { ...idle, selfDestruct: true });
+    const events: string[] = [];
+    for (let i = 0; i < 200; i++) {
+      world.update(STEP, idle);
+      events.push(...world.drainEvents().map((e) => e.type));
+    }
+    expect(events).toContain('wizardDone');
+    expect(events).not.toContain('gameOver');
+  });
+
+  it('splits the asteroids of the tribute twice before they are gone', () => {
+    const world = new World({ seed: 1, invulnerable: true });
+    world.newGame(1, TRIBUTES.length - 1);
+    runUntil(world, () => world.phase === 'playing');
+    const large = world.enemies.length;
+    const destroyed: Record<string, number> = {};
+    while (world.enemies.length > 0) {
+      const before = [...world.enemies];
+      world.inventory.phasors = 1;
+      // Keep the target in sight of the phasor.
+      before[0]!.x = 96;
+      before[0]!.y = 100;
+      world.update(STEP, { ...idle, phasor: true });
+      world.freeze = 0;
+      for (const { species } of before.filter((e) => !world.enemies.includes(e))) {
+        destroyed[species] = (destroyed[species] ?? 0) + 1;
+      }
+    }
+    expect(destroyed).toEqual({ boulders: large, rocks: large * 2, pebbles: large * 4 });
+  });
+
+  it('walks the centipede row by row, unlike the vipers', () => {
+    const world = new World({ seed: 1, invulnerable: true });
+    const centipede = TRIBUTES.findIndex((d) => 'species' in d && d.species === 'centipede');
+    world.newGame(1, centipede);
+    runUntil(world, () => world.phase === 'playing');
+    const head = world.enemies[0]!;
+    const rows = new Set<number>();
+    for (let i = 0; i < 600; i++) {
+      world.update(STEP, idle);
+      rows.add(Math.round(head.y));
+    }
+    // Ten seconds cover a few runs, each on its own row.
+    expect([27, 39, 51, 63].every((y) => rows.has(y))).toBe(true);
   });
 
   it('plays no tribute after a warp without enough gems', () => {

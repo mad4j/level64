@@ -15,6 +15,18 @@ export interface MovementContext {
 
 const CENTER = WORLD_WIDTH / 2;
 const LOWEST_ROAM = 170;
+/** Height of the rows the centipede walks, and distance between its segments. */
+const CRAWL_ROW = 12;
+const CRAWL_GAP = 9;
+const CRAWL_TOP = FIELD.top + 10;
+const CRAWL_ROWS = Math.floor((FIELD.bottom - 12 - CRAWL_TOP) / CRAWL_ROW) + 1;
+
+/** Row of the n-th horizontal run: all the way down, then back up. */
+function crawlRow(n: number): number {
+  const period = 2 * (CRAWL_ROWS - 1);
+  const k = n % period;
+  return k < CRAWL_ROWS ? k : period - k;
+}
 
 const ramp = (age: number): number => Math.min(1, age);
 const minX = (e: Enemy): number => FIELD.left + e.halfW;
@@ -63,6 +75,13 @@ export function initMovement(e: Enemy, movement: MovementId, rng: Rng, diagonal 
     case 'blink':
       e.timer = (e.index % 5) * 0.55;
       break;
+    case 'float': {
+      // The smaller the rock, the faster it drifts.
+      const pace = Math.sqrt(8 / e.halfW);
+      e.vx = rng.sign() * rng.range(9, 24) * pace;
+      e.vy = rng.sign() * rng.range(9, 24) * pace;
+      break;
+    }
     case 'fall':
       e.vy = rng.range(34, 62);
       e.vx = diagonal ? rng.range(-30, 30) : 0;
@@ -232,6 +251,29 @@ const MOVERS: Record<MovementId, Mover> = {
     const travel = Math.max(0, u);
     e.x = CENTER + Math.sin(travel * 1.15) * 82;
     e.y = FIELD.top + 10 + ((travel * 8.5) % 185);
+  },
+
+  /** Side to side across the whole field, stepping one row at every wall. */
+  crawl(e, { speed }) {
+    const travel = e.age * speed * 52 - e.index * CRAWL_GAP;
+    e.visible = travel > 0;
+    const width = maxX(e) - minX(e);
+    const leg = width + CRAWL_ROW;
+    const n = Math.floor(Math.max(0, travel) / leg);
+    const along = Math.max(0, travel) - n * leg;
+    const run = Math.min(along, width);
+    e.x = n % 2 === 0 ? minX(e) + run : maxX(e) - run;
+    const row = crawlRow(n);
+    e.y = CRAWL_TOP + row * CRAWL_ROW + (along - run) * (crawlRow(n + 1) - row);
+  },
+
+  /** Straight drift in any direction, leaving one side and coming back from the other. */
+  float(e, { dt, speed }) {
+    e.x += e.vx * speed * dt;
+    e.y += e.vy * speed * dt;
+    wrapX(e);
+    if (e.y > FIELD.bottom + e.halfH) e.y = FIELD.top - e.halfH;
+    else if (e.y < FIELD.top - e.halfH) e.y = FIELD.bottom + e.halfH;
   },
 
   fall(e, { dt, speed, rng }) {
