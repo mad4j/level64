@@ -612,7 +612,7 @@ export class World {
       return;
     }
     if (warp.distance >= track.length) {
-      this.award(1300 + 100 * this.rng.int(0, 4), p.x, p.y - 14);
+      this.award(130 + 10 * this.rng.int(0, 4), p.x, p.y - 14);
       this.completeLevel();
     }
   }

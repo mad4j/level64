@@ -22,7 +22,7 @@ export interface WarpTrack {
  * up: sideways movement needed never exceeds 60% of the ship's top speed.
  */
 export function generateWarp(tier: number, rng: Rng): WarpTrack {
-  const speed = 64 + tier * 6;
+  const speed = 77 + tier * 7;
   const halfWidth = Math.max(13.5, 27 - tier * 1.4);
   const maxSlope = ((PLAYER.speed * WARP_STEP) / speed) * 0.6;
   const low = FIELD.left + halfWidth + 4;

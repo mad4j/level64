@@ -30,7 +30,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'flutter',
     attack: 'none',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   automata: {
@@ -43,7 +43,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'wrap',
     attack: 'drop',
-    points: 100,
+    points: 10,
     hp: 1,
   },
   orbs: {
@@ -56,7 +56,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'columns',
     attack: 'random',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   spinners: {
@@ -65,7 +65,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[white, cyan]],
     movement: 'bounce',
     attack: 'random',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   balloons: {
@@ -78,7 +78,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'wobble',
     attack: 'diagonal',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   asteroids: {
@@ -90,7 +90,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'fall',
     attack: 'none',
-    points: 300,
+    points: 30,
     hp: 1,
     volatile: true,
   },
@@ -103,7 +103,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'pump',
     attack: 'drop',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   diabolos: {
@@ -112,7 +112,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[yellow, red]],
     movement: 'bounce',
     attack: 'diagonal',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   beasts: {
@@ -124,7 +124,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'fall',
     attack: 'none',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   devils: {
@@ -133,7 +133,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[red, yellow]],
     movement: 'dive',
     attack: 'aimed',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   jellyfish: {
@@ -145,7 +145,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'lissajous',
     attack: 'drop',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   meteors: {
@@ -157,7 +157,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'fall',
     attack: 'none',
-    points: 200,
+    points: 20,
     hp: 1,
     volatile: true,
   },
@@ -170,7 +170,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'march',
     attack: 'random',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   bats: {
@@ -179,7 +179,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[purple, red]],
     movement: 'swarm',
     attack: 'aimed',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   comets: {
@@ -191,7 +191,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'fall',
     attack: 'none',
-    points: 250,
+    points: 25,
     hp: 1,
     volatile: true,
   },
@@ -204,7 +204,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'orbit',
     attack: 'aimed',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   galleons: {
@@ -216,7 +216,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'wrap',
     attack: 'burst',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   phantoms: {
@@ -228,7 +228,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'blink',
     attack: 'aimed',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   scorpions: {
@@ -240,7 +240,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'zigzag',
     attack: 'diagonal',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   spores: {
@@ -249,7 +249,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[green, yellow]],
     movement: 'drift',
     attack: 'ring',
-    points: 200,
+    points: 20,
     hp: 1,
     volatile: true,
   },
@@ -259,7 +259,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[yellow, copper]],
     movement: 'dive',
     attack: 'burst',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   drones: {
@@ -271,7 +271,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'orbit',
     attack: 'spread',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   spiders: {
@@ -283,7 +283,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'pendulum',
     attack: 'drop',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   skulls: {
@@ -292,7 +292,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[white, red]],
     movement: 'hunter',
     attack: 'spread',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   amoebas: {
@@ -304,7 +304,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'swarm',
     attack: 'spread',
-    points: 150,
+    points: 15,
     hp: 1,
     splitsInto: 'amoebites',
   },
@@ -314,7 +314,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[green, white]],
     movement: 'swarm',
     attack: 'none',
-    points: 100,
+    points: 10,
     hp: 1,
   },
   hawks: {
@@ -326,7 +326,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'dive',
     attack: 'aimed',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   sentinels: {
@@ -335,7 +335,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[cyan, magenta]],
     movement: 'march',
     attack: 'burst',
-    points: 300,
+    points: 30,
     hp: 2,
   },
   vipers: {
@@ -347,7 +347,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'snake',
     attack: 'aimed',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   rotors: {
@@ -356,7 +356,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[magenta, cyan]],
     movement: 'bounce',
     attack: 'spread',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   wardens: {
@@ -365,7 +365,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[purple, yellow]],
     movement: 'orbit',
     attack: 'burst',
-    points: 300,
+    points: 30,
     hp: 2,
   },
   elites: {
@@ -377,7 +377,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'dive',
     attack: 'spread',
-    points: 300,
+    points: 30,
     hp: 2,
   },
   squids: {
@@ -389,7 +389,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'pump',
     attack: 'random',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   moths: {
@@ -401,7 +401,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'flutter',
     attack: 'drop',
-    points: 200,
+    points: 20,
     hp: 1,
   },
   lanterns: {
@@ -413,7 +413,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'wobble',
     attack: 'random',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   crystals: {
@@ -425,7 +425,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'fall',
     attack: 'none',
-    points: 300,
+    points: 30,
     hp: 1,
     volatile: true,
   },
@@ -438,7 +438,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'bounce',
     attack: 'diagonal',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   eyes: {
@@ -450,7 +450,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'blink',
     attack: 'aimed',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   mantas: {
@@ -462,7 +462,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'dive',
     attack: 'drop',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   beetles: {
@@ -474,7 +474,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'march',
     attack: 'diagonal',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   mines: {
@@ -483,7 +483,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[steel, red]],
     movement: 'fall',
     attack: 'none',
-    points: 300,
+    points: 30,
     hp: 1,
     volatile: true,
   },
@@ -496,7 +496,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'zigzag',
     attack: 'aimed',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   pyramids: {
@@ -505,7 +505,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[yellow, copper]],
     movement: 'columns',
     attack: 'spread',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   fungi: {
@@ -517,7 +517,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'drift',
     attack: 'ring',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   fangs: {
@@ -529,7 +529,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'hunter',
     attack: 'drop',
-    points: 250,
+    points: 25,
     hp: 1,
   },
   debris: {
@@ -541,7 +541,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'fall',
     attack: 'none',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   krakens: {
@@ -553,7 +553,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'lissajous',
     attack: 'spread',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   satellites: {
@@ -562,7 +562,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[steel, blue]],
     movement: 'orbit',
     attack: 'aimed',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   golems: {
@@ -574,7 +574,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'march',
     attack: 'random',
-    points: 350,
+    points: 35,
     hp: 2,
   },
   atoms: {
@@ -586,7 +586,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'swarm',
     attack: 'diagonal',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   icicles: {
@@ -598,7 +598,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'fall',
     attack: 'none',
-    points: 300,
+    points: 30,
     hp: 1,
     volatile: true,
   },
@@ -608,7 +608,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[cyan, yellow]],
     movement: 'pendulum',
     attack: 'burst',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   gargoyles: {
@@ -617,7 +617,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[steel, purple]],
     movement: 'dive',
     attack: 'burst',
-    points: 350,
+    points: 35,
     hp: 2,
   },
   pulsars: {
@@ -629,7 +629,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'wobble',
     attack: 'ring',
-    points: 300,
+    points: 30,
     hp: 1,
   },
   flares: {
@@ -641,7 +641,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'fall',
     attack: 'none',
-    points: 350,
+    points: 35,
     hp: 1,
     volatile: true,
   },
@@ -654,7 +654,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'blink',
     attack: 'spread',
-    points: 350,
+    points: 35,
     hp: 1,
   },
   reapers: {
@@ -663,7 +663,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[purple, red]],
     movement: 'hunter',
     attack: 'burst',
-    points: 350,
+    points: 35,
     hp: 2,
   },
   overlord: {
@@ -672,7 +672,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[purple, magenta]],
     movement: 'boss',
     attack: 'boss',
-    points: 5000,
+    points: 500,
     hp: 72,
     armoured: true,
   },
@@ -686,7 +686,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'march',
     attack: 'random',
-    points: 800,
+    points: 80,
     hp: 1,
   },
   raiders: {
@@ -698,7 +698,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'dive',
     attack: 'aimed',
-    points: 1000,
+    points: 100,
     hp: 1,
   },
   centipede: {
@@ -710,7 +710,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'crawl',
     attack: 'drop',
-    points: 800,
+    points: 80,
     hp: 1,
   },
   ghosts: {
@@ -724,7 +724,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'chase',
     attack: 'random',
-    points: 1200,
+    points: 120,
     hp: 2,
   },
   boulders: {
@@ -733,7 +733,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[white, steel]],
     movement: 'float',
     attack: 'none',
-    points: 300,
+    points: 30,
     hp: 1,
     splitsInto: 'rocks',
   },
@@ -743,7 +743,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[white, steel]],
     movement: 'float',
     attack: 'none',
-    points: 500,
+    points: 50,
     hp: 1,
     splitsInto: 'pebbles',
   },
@@ -753,7 +753,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[white, steel]],
     movement: 'float',
     attack: 'none',
-    points: 900,
+    points: 90,
     hp: 1,
   },
   reactor: {
@@ -762,7 +762,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[orange, yellow]],
     movement: 'mounted',
     attack: 'none',
-    points: 5000,
+    points: 500,
     hp: 24,
     armoured: true,
   },
@@ -772,7 +772,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[red, yellow]],
     movement: 'pursue',
     attack: 'none',
-    points: 1500,
+    points: 150,
     hp: 1,
   },
   turrets: {
@@ -781,7 +781,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     palettes: [[green, white]],
     movement: 'mounted',
     attack: 'none',
-    points: 600,
+    points: 60,
     hp: 2,
   },
   cells: {
@@ -794,7 +794,7 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     ],
     movement: 'still',
     attack: 'random',
-    points: 200,
+    points: 20,
     hp: 1,
   },
 };

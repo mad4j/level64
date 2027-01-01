@@ -39,6 +39,7 @@ const MAX_PARTICLES = 450;
 const BEAM_SECONDS = 0.28;
 const REWARD_Y = WORLD_HEIGHT * 0.25;
 const REWARD_SPACING = 10;
+const SCORE_SIZE = 5;
 
 /** Cosmetic feedback driven by game events. Never affects the simulation. */
 export class Effects {
@@ -98,8 +99,8 @@ export class Effects {
           life: 0.75,
           maxLife: 0.75,
           text: String(event.value),
-          color: event.value >= 1000 ? NEON.yellow : NEON.white,
-          size: event.value >= 1000 ? 7 : 4,
+          color: event.value >= 100 ? NEON.yellow : NEON.white,
+          size: SCORE_SIZE,
           rise: 16,
         });
         break;

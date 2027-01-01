@@ -39,14 +39,14 @@ export const WEAPONS = {
 export const RULES = {
   startingSpareShips: 2,
   startingPhasors: 1,
-  bonusEvery: 15_000,
+  bonusEvery: 1_500,
   maxSpareShips: 7,
   maxPhasors: 7,
   /** Points given instead of a ship or a phasor charge earned with a full stock. */
-  fullShipBonus: 5_000,
-  fullPhasorBonus: 1_000,
+  fullShipBonus: 500,
+  fullPhasorBonus: 100,
   /** Extra points for wiping out a bonus level. */
-  tributeClearBonus: 10_000,
+  tributeClearBonus: 1_000,
   /** Gems needed to play a bonus level. */
   gemsPerBonus: 5,
 } as const;

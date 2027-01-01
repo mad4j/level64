@@ -8,7 +8,9 @@ export interface HighScore {
 }
 
 export const MAX_HIGH_SCORES = 10;
-const SCORES_KEY = 'level64.scores';
+const SCORES_KEY = 'level64.highscores';
+/** Table saved when every score was ten times bigger. */
+const LEGACY_SCORES_KEY = 'level64.scores';
 const PROGRESS_KEY = 'level64.progress';
 
 /** Scores saved when levels were called rounds still store the number as `round`. */
@@ -36,8 +38,11 @@ export class ScoreBoard {
   constructor(private readonly store: KeyValueStore) {}
 
   list(): HighScore[] {
-    const raw = this.store.read(SCORES_KEY);
+    const saved = this.store.read(SCORES_KEY);
+    const raw = saved ?? this.store.read(LEGACY_SCORES_KEY);
+    const scale = saved === undefined ? 10 : 1;
     return (Array.isArray(raw) ? raw.map(upgrade).filter(isHighScore) : [])
+      .map((entry) => ({ ...entry, score: Math.round(entry.score / scale) }))
       .sort((a, b) => b.score - a.score)
       .slice(0, MAX_HIGH_SCORES);
   }
@@ -69,6 +74,7 @@ export class ScoreBoard {
   /** Erases the high score table and the level reached. */
   reset(): void {
     this.store.remove(SCORES_KEY);
+    this.store.remove(LEGACY_SCORES_KEY);
     this.store.remove(PROGRESS_KEY);
   }
 
