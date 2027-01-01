@@ -1,10 +1,11 @@
 import { RULES } from './constants';
 
-/** Score, spare ships and phasor charges of the current run. */
+/** Score, spare ships, phasor charges and gems of the current run. */
 export class Inventory {
   score = 0;
   spareShips: number = RULES.startingSpareShips;
   phasors: number = RULES.startingPhasors;
+  gems = 0;
   private nextBonus: number = RULES.bonusEvery;
 
   /** Adds points and returns how many bonus ships were earned by doing so. */
@@ -22,6 +23,13 @@ export class Inventory {
 
   addPhasor(): void {
     this.phasors = Math.min(RULES.maxPhasors, this.phasors + 1);
+  }
+
+  /** Spends a full set of gems. Returns false when some are still missing. */
+  redeemGems(): boolean {
+    if (this.gems < RULES.gemsPerBonus) return false;
+    this.gems -= RULES.gemsPerBonus;
+    return true;
   }
 
   /** Consumes a spare ship after a death. Returns false when none is left. */

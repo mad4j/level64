@@ -60,7 +60,7 @@ body {
 /* Portrait: playfield on top, thumb controls underneath. */
 #game {
   display: grid;
-  grid-template: 'stage stage' minmax(0, 1fr) 'pause phasor' auto / auto 1fr;
+  grid-template: 'stage stage stage' minmax(0, 1fr) 'pause phasor fire' auto / auto 1fr auto;
   height: 100%;
   touch-action: none;
 }
@@ -90,7 +90,8 @@ body {
 }
 
 #btn-pause,
-#btn-phasor {
+#btn-phasor,
+#btn-fire {
   font: inherit;
   color: var(--text);
   border: 2px solid var(--cyan);
@@ -123,6 +124,31 @@ body {
   color: var(--bg);
 }
 
+/* Only needed when the ship does not fire by itself. */
+#btn-fire {
+  grid-area: fire;
+  display: none;
+  min-width: 110px;
+  min-height: 56px;
+  font-size: 12px;
+  text-transform: uppercase;
+  border-color: var(--magenta);
+  background: rgb(255 61 242 / 12%);
+}
+
+#btn-fire:active {
+  background: var(--magenta);
+  color: var(--bg);
+}
+
+.manual-fire #btn-fire {
+  display: block;
+}
+
+.manual-fire #btn-phasor {
+  min-width: 130px;
+}
+
 #app:not([data-screen='playing']) #controls > * {
   visibility: hidden;
 }
@@ -136,7 +162,8 @@ body {
 
 /* Mouse and keyboard players do not need the big button. */
 @media (pointer: fine) {
-  #btn-phasor {
+  #btn-phasor,
+  .manual-fire #btn-fire {
     display: none;
   }
 }
@@ -144,10 +171,10 @@ body {
 /* Landscape: controls move beside the playfield. */
 @media (orientation: landscape) {
   #game {
-    grid-template: 'pause stage phasor' minmax(0, 1fr) / minmax(72px, 1fr) minmax(0, auto) minmax(
-        72px,
-        1fr
-      );
+    grid-template:
+      'pause stage phasor' minmax(0, 1fr)
+      'pause stage fire' auto
+      / minmax(72px, 1fr) minmax(0, auto) minmax(72px, 1fr);
   }
 
   #stage {
@@ -160,7 +187,10 @@ body {
     justify-self: start;
   }
 
-  #btn-phasor {
+  #btn-phasor,
+  #btn-fire,
+  .manual-fire #btn-phasor {
+    justify-self: end;
     align-self: end;
     min-width: 0;
     width: calc(100% - 16px);

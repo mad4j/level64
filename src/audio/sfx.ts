@@ -56,6 +56,11 @@ export function playSound(synth: Synth, event: GameEvent): void {
         synth.tone({ from, duration: 0.11, gain: 0.14, delay: i * 0.09 });
       });
       break;
+    case 'gem':
+      [1047, 1319, 1568].forEach((from, i) => {
+        synth.tone({ type: 'triangle', from, duration: 0.1, gain: 0.18, delay: i * 0.06 });
+      });
+      break;
     case 'dive':
       synth.tone({ type: 'triangle', from: 1200, to: 300, duration: 0.5, gain: 0.1 });
       break;

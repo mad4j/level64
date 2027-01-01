@@ -35,12 +35,14 @@ const en = {
   'options.on': 'On',
   'options.off': 'Off',
   'help.goal': 'Clear 64 levels. Every 8th level is a warp tunnel: do not touch the walls.',
-  'help.tribute': 'After each warp: a tribute bonus level. One life, points only, no ship is lost.',
-  'help.touch': 'Touch: drag anywhere to fly. Tap PHASOR (or two fingers) to vaporise an enemy.',
+  'help.tribute':
+    'A gem falls in every level but warps. Catch 6 for a bonus level: one life, points only, no ship is lost.',
+  'help.touch':
+    'Touch: drag anywhere to fly. Tap PHASOR (or two fingers) to vaporise an enemy. With auto fire off, hold FIRE.',
   'help.keys':
     'Keys: arrows/WASD move, Space/Z fire, X/Shift phasor, P pause, M mute, Backspace self-destruct.',
   'help.pad': 'Gamepad: stick move, A fire, B/X phasor, Start pause.',
-  'help.bonus': 'A phasor charge every level; an extra ship and charge every 7500 points.',
+  'help.bonus': 'A phasor charge every level; an extra ship and charge every 15000 points.',
   'install.ios': 'On iPhone and iPad: Share, then “Add to Home Screen”.',
   'hud.level': 'LEVEL {n}',
   'hud.bonus': 'BONUS LEVEL',
@@ -57,9 +59,11 @@ const en = {
   'hud.hits': 'HITS {n}',
   'hud.percent': 'ACCURACY {n}%',
   'hud.extra': 'EXTRA SHIP!',
+  'hud.gem': 'GEM {n}/{total}',
   'hud.noPhasor': 'NO PHASOR',
   'hud.gameOver': 'GAME OVER',
   'hud.drag': 'DRAG TO FLY',
+  'touch.fire': 'Fire',
   'touch.phasor': 'Phasor',
   'touch.pause': 'Pause',
 } as const;
@@ -105,13 +109,13 @@ const it: Record<MessageKey, string> = {
   'options.off': 'Off',
   'help.goal': 'Supera 64 livelli. Ogni ottavo livello è un tunnel warp: non toccare le pareti.',
   'help.tribute':
-    'Dopo ogni warp: un livello bonus di tributo. Una sola vita, solo punti, nessuna nave persa.',
+    'In ogni livello non warp cade una gemma. Con 6 si gioca un livello bonus: una sola vita, solo punti, nessuna nave persa.',
   'help.touch':
-    'Touch: trascina ovunque per volare. Tocca PHASOR (o due dita) per disintegrare un nemico.',
+    'Touch: trascina ovunque per volare. Tocca PHASOR (o due dita) per disintegrare un nemico. Senza fuoco automatico, tieni premuto FUOCO.',
   'help.keys':
     'Tasti: frecce/WASD muovi, Spazio/Z spara, X/Shift phasor, P pausa, M muto, Backspace autodistruzione.',
   'help.pad': 'Gamepad: stick muovi, A spara, B/X phasor, Start pausa.',
-  'help.bonus': 'Una carica phasor a ogni livello; nave e carica extra ogni 7500 punti.',
+  'help.bonus': 'Una carica phasor a ogni livello; nave e carica extra ogni 15000 punti.',
   'install.ios': 'Su iPhone e iPad: Condividi, poi “Aggiungi a Home”.',
   'hud.level': 'LIVELLO {n}',
   'hud.bonus': 'LIVELLO BONUS',
@@ -128,9 +132,11 @@ const it: Record<MessageKey, string> = {
   'hud.hits': 'A SEGNO {n}',
   'hud.percent': 'PRECISIONE {n}%',
   'hud.extra': 'NAVE EXTRA!',
+  'hud.gem': 'GEMMA {n}/{total}',
   'hud.noPhasor': 'PHASOR ESAURITO',
   'hud.gameOver': 'GAME OVER',
   'hud.drag': 'TRASCINA PER VOLARE',
+  'touch.fire': 'Fuoco',
   'touch.phasor': 'Phasor',
   'touch.pause': 'Pausa',
 };

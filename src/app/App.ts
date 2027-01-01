@@ -82,11 +82,18 @@ export class App {
   private bindControls(): void {
     const pause = query('#btn-pause');
     const phasor = query('#btn-phasor');
-    for (const control of [pause, phasor]) {
+    const fire = query('#btn-fire');
+    for (const control of [pause, phasor, fire]) {
       control.addEventListener('pointerdown', (event) => {
         event.stopPropagation();
         event.preventDefault();
         if (control === phasor) this.input.queuePhasor();
+        if (control === fire) this.input.holdFire(true);
+      });
+    }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      fire.addEventListener(type, () => {
+        this.input.holdFire(false);
       });
     }
     pause.addEventListener('click', () => {
@@ -291,11 +298,13 @@ export class App {
     const { volume, sound, music, crt, mono, language } = this.settings;
     this.synth.configure({ volume, sound, music });
     this.root.classList.toggle('crt', crt);
+    this.root.classList.toggle('manual-fire', !this.settings.autoFire);
     this.renderer.setMono(mono);
     document.documentElement.classList.toggle('mono', mono);
     query('meta[name="theme-color"]').setAttribute('content', mono ? '#ffffff' : '#0b0221');
     document.documentElement.lang = language;
     query('#btn-phasor').textContent = `⚡ ${this.t('touch.phasor')}`;
+    query('#btn-fire').textContent = this.t('touch.fire');
     query('#btn-pause').setAttribute('aria-label', this.t('touch.pause'));
   }
 

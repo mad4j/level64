@@ -1,6 +1,6 @@
 import { expandRows, SPRITES } from '../content/sprites';
 import { Rng } from '../engine/rng';
-import { FIELD, PLAYER } from '../game/constants';
+import { FIELD, GEM, PLAYER } from '../game/constants';
 import { NEON, SPECIES } from '../game/species';
 import type { World } from '../game/world';
 import { warpCenterAt } from '../game/warp';
@@ -36,6 +36,29 @@ export function drawSprite(
   ctx.drawImage(sprite.image, left, top, w, h);
 }
 
+/** A diamond, filled once collected (or while falling), outlined otherwise. */
+export function drawGem(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  filled = true,
+): void {
+  ctx.beginPath();
+  ctx.moveTo(x, y - size);
+  ctx.lineTo(x + size, y);
+  ctx.lineTo(x, y + size);
+  ctx.lineTo(x - size, y);
+  ctx.closePath();
+  if (filled) {
+    ctx.fillStyle = NEON.green;
+    ctx.fill();
+  }
+  ctx.strokeStyle = filled ? NEON.white : NEON.green;
+  ctx.lineWidth = 0.6;
+  ctx.stroke();
+}
+
 export class WorldView {
   private time = 0;
 
@@ -53,6 +76,10 @@ export class WorldView {
     if (world.warp) this.drawTunnel(ctx, world);
     this.drawEnemies(ctx, world, scale);
     this.drawProjectiles(ctx, world);
+    if (world.gem) {
+      const pulse = Math.sin(this.time * 8) * 0.5;
+      drawGem(ctx, world.gem.x, world.gem.y, GEM.halfSize + pulse);
+    }
     this.drawPlayer(ctx, world, scale);
     ctx.restore();
   }

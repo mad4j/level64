@@ -50,6 +50,7 @@ export interface InputOptions {
 /** Merges keyboard, pointer and gamepad into one InputFrame per simulation step. */
 export class InputController {
   private readonly held = new Set<string>();
+  private fireHeld = false;
   private phasorQueued = false;
   private selfDestructQueued = false;
   private dragX = 0;
@@ -117,6 +118,11 @@ export class InputController {
     });
   }
 
+  /** Holds or releases the on-screen fire button. */
+  holdFire(held: boolean): void {
+    this.fireHeld = held;
+  }
+
   /** Fires a phasor on the next step (used by the on-screen button). */
   queuePhasor(): void {
     this.phasorQueued = true;
@@ -124,6 +130,7 @@ export class InputController {
 
   reset(): void {
     this.held.clear();
+    this.fireHeld = false;
     this.phasorQueued = false;
     this.selfDestructQueued = false;
     this.dragX = 0;
@@ -172,6 +179,7 @@ export class InputController {
       dragY,
       fire:
         actions.has('fire') ||
+        this.fireHeld ||
         this.pad.fire ||
         (this.pointer?.mouse ?? false) ||
         (this.usingTouch && this.options.autoFire()),

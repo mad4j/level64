@@ -29,6 +29,20 @@ test('starts a game, pauses and resumes without errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('offers a fire button on touch screens without auto fire', async ({ page, isMobile }) => {
+  await page.goto('./');
+  const fire = page.locator('#btn-fire');
+  await playButton(page).click();
+  await expect(fire).toBeHidden();
+
+  await page.locator('#btn-pause').click();
+  await page.getByRole('button', { name: 'Options' }).click();
+  await page.locator('[data-option="autoFire"]').click();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(fire).toBeVisible({ visible: isMobile });
+});
+
 test('remembers the options', async ({ page }) => {
   await page.goto('./');
   const sound = page.locator('[data-option="sound"]');

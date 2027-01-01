@@ -1,8 +1,8 @@
-import { FIELD, TIMING, WORLD_WIDTH } from '../game/constants';
+import { FIELD, RULES, TIMING, WORLD_WIDTH } from '../game/constants';
 import { NEON, SPECIES } from '../game/species';
 import type { World } from '../game/world';
 import type { Translate } from '../i18n';
-import { PLAYER_COLORS, drawSprite } from './worldView';
+import { PLAYER_COLORS, drawGem, drawSprite } from './worldView';
 import type { SpriteCache } from './spriteCache';
 import { font } from './text';
 
@@ -51,6 +51,9 @@ export class Hud {
     ctx.fillText(world.bonus ? 'BONUS' : `L${pad(level, 2)}`, WORLD_WIDTH - 4, 2);
 
     for (let i = 0; i < inventory.phasors; i++) this.drawBolt(ctx, 5 + i * 5.5, 9.5);
+    for (let i = 0; i < RULES.gemsPerBonus; i++) {
+      drawGem(ctx, 68 + i * 7, 12.5, 2.8, i < inventory.gems);
+    }
     const icon = this.sprites.get('shipIcon', 0, PLAYER_COLORS);
     for (let i = 0; i < inventory.spareShips; i++) {
       drawSprite(ctx, icon, WORLD_WIDTH - 8 - i * 8.5, 12.5, scale);

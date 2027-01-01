@@ -1,11 +1,11 @@
 import { clamp, distanceSquared, overlaps } from '../engine/math';
 import { Rng } from '../engine/rng';
 import { aimedShot, canShoot, planAttack } from './attacks';
-import { FIELD, PLAYER, RULES, TIMING, TOTAL_LEVELS, WEAPONS, WORLD_WIDTH } from './constants';
+import { FIELD, GEM, PLAYER, RULES, TIMING, TOTAL_LEVELS, WEAPONS, WORLD_WIDTH } from './constants';
 import { createEnemy } from './enemies';
 import { formationSlots } from './formations';
 import { Inventory } from './inventory';
-import { difficulty, levelDef, tributeAfter, type Difficulty } from './levels';
+import { difficulty, levelDef, TRIBUTES, type Difficulty } from './levels';
 import { initMovement, moveEnemy, placeFalling, type MovementContext } from './movement';
 import { SPECIES } from './species';
 import type { Enemy, GameEvent, InputFrame, LevelDef, PlayerState, Projectile } from './types';
@@ -56,6 +56,8 @@ export class World {
   playerShots: Projectile[] = [];
   enemyShots: Projectile[] = [];
   shrapnel: Projectile[] = [];
+  /** The falling gem, if any. */
+  gem: { x: number; y: number } | null = null;
   inventory = new Inventory();
   levelStats = emptyStats();
   totalStats = emptyStats();
@@ -75,6 +77,9 @@ export class World {
   private bursts: Burst[] = [];
   private nextId = 1;
   private tribute: LevelDef | null = null;
+  private tributesPlayed = 0;
+  /** Seconds before the gem of this level appears; null once it has (or if there is none). */
+  private gemDelay: number | null = null;
   private firstLevel = 1;
   private fireTimer = 0;
   private fireCooldown = 0;
@@ -91,7 +96,7 @@ export class World {
     return this.tribute ?? levelDef(this.level);
   }
 
-  /** True while playing a tribute level, which keeps the number of the warp before it. */
+  /** True while playing a tribute level, which keeps the number of the level before it. */
   get bonus(): boolean {
     return this.tribute !== null;
   }
@@ -100,6 +105,7 @@ export class World {
     this.inventory = new Inventory();
     this.totalStats = emptyStats();
     this.firstLevel = startLevel;
+    this.tributesPlayed = 0;
     this.events = [];
     this.player.x = PLAYER.spawnX;
     this.player.y = PLAYER.spawnY;
@@ -121,6 +127,9 @@ export class World {
     this.enemyShots = [];
     this.shrapnel = [];
     this.bursts = [];
+    this.gem = null;
+    this.gemDelay =
+      tribute || def.kind === 'warp' ? null : this.rng.range(GEM.minDelay, GEM.maxDelay);
     this.entries.clear();
     this.fireTimer = 1;
     this.fireCooldown = 0;
@@ -178,10 +187,13 @@ export class World {
         break;
       case 'playing':
         this.updatePlaying(dt);
+        this.updateGem(dt);
         break;
       case 'clear':
         this.updateEnemies(dt);
-        if (this.phaseTime >= TIMING.clear) this.advance();
+        this.updateGem(dt);
+        // The level does not end while its gem can still be caught.
+        if (this.phaseTime >= TIMING.clear && !this.gem) this.advance();
         return;
       case 'dying':
         this.updateEnemies(dt);
@@ -478,6 +490,41 @@ export class World {
     }
   }
 
+  private updateGem(dt: number): void {
+    if (this.gemDelay !== null) {
+      this.gemDelay -= dt;
+      // Clearing the level early brings the gem out at once, so it is never skipped.
+      if (this.gemDelay > 0 && this.phase !== 'clear') return;
+      this.gemDelay = null;
+      const margin = GEM.halfSize * 2;
+      this.gem = { x: this.rng.range(FIELD.left + margin, FIELD.right - margin), y: FIELD.top };
+      return;
+    }
+    const gem = this.gem;
+    if (!gem) return;
+    gem.y += GEM.speed * dt;
+
+    const p = this.player;
+    const caught =
+      p.alive &&
+      p.regen === 0 &&
+      overlaps(
+        p.x,
+        p.y,
+        PLAYER.width / 2,
+        PLAYER.height / 2,
+        gem.x,
+        gem.y,
+        GEM.halfSize,
+        GEM.halfSize,
+      );
+    if (caught) {
+      this.inventory.gems++;
+      this.emit({ type: 'gem', x: gem.x, y: gem.y, count: this.inventory.gems });
+    }
+    if (caught || gem.y > FIELD.bottom) this.gem = null;
+  }
+
   private resolveCollisions(): void {
     this.playerShots = this.playerShots.filter((shot) => {
       const target = this.enemies.find(
@@ -631,8 +678,10 @@ export class World {
       this.emit({ type: 'victory' });
       return;
     }
-    const tribute = this.bonus ? null : tributeAfter(this.level);
-    if (tribute) this.startLevel(this.level, tribute);
-    else this.startLevel(this.level + 1);
+    if (!this.bonus && this.inventory.redeemGems()) {
+      this.startLevel(this.level, TRIBUTES[this.tributesPlayed++ % TRIBUTES.length]);
+    } else {
+      this.startLevel(this.level + 1);
+    }
   }
 }
