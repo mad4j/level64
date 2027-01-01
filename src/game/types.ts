@@ -22,6 +22,8 @@ export type MovementId =
   | 'float'
   | 'fall'
   | 'chase'
+  | 'pursue'
+  | 'mounted'
   | 'boss';
 
 export type AttackId =
@@ -94,7 +96,10 @@ export type SpeciesId =
   | 'ghosts'
   | 'boulders'
   | 'rocks'
-  | 'pebbles';
+  | 'pebbles'
+  | 'reactor'
+  | 'interceptors'
+  | 'turrets';
 
 export interface Species {
   readonly name: string;
@@ -109,6 +114,8 @@ export interface Species {
   readonly volatile?: boolean;
   /** Species spawned when one of these is destroyed. */
   readonly splitsInto?: SpeciesId;
+  /** Survives being rammed, and the phasor only dents it. */
+  readonly armoured?: boolean;
 }
 
 export type LevelDef =
@@ -128,7 +135,9 @@ export type LevelDef =
       readonly diagonal: boolean;
     }
   | { readonly kind: 'warp'; readonly tier: number }
-  | { readonly kind: 'boss'; readonly species: SpeciesId };
+  | { readonly kind: 'boss'; readonly species: SpeciesId }
+  /** A run along a scrolling channel, ending at a target that has to be destroyed. */
+  | { readonly kind: 'trench'; readonly species: SpeciesId; readonly seconds: number };
 
 export interface Enemy {
   id: number;

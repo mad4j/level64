@@ -6,7 +6,7 @@ import { defaultSettings, loadSettings, saveSettings, type Settings } from '../d
 import { createStore } from '../data/storage';
 import { startLoop } from '../engine/loop';
 import { WORLD_WIDTH } from '../game/constants';
-import type { GameEvent } from '../game/types';
+import type { GameEvent, LevelDef } from '../game/types';
 import { World } from '../game/world';
 import { translator, type Translate } from '../i18n';
 import { InputController, isTextField } from '../input/controller';
@@ -176,7 +176,8 @@ export class App {
     }
   }
 
-  private trackFor(kind: 'formation' | 'survival' | 'warp' | 'boss'): Track {
+  private trackFor(kind: LevelDef['kind']): Track {
+    if (kind === 'trench') return 'warp';
     return kind === 'warp' || kind === 'boss' ? kind : 'game';
   }
 

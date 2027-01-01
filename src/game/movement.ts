@@ -1,6 +1,6 @@
 import { clamp } from '../engine/math';
 import type { Rng } from '../engine/rng';
-import { FIELD, WORLD_WIDTH } from './constants';
+import { FIELD, TRENCH, WORLD_WIDTH } from './constants';
 import type { Enemy, MovementId } from './types';
 
 export interface MovementContext {
@@ -358,6 +358,21 @@ const MOVERS: Record<MovementId, Mover> = {
     const weave = Math.sin(e.age * 2 + e.index) * 24 * speed;
     e.x = clamp(e.x + ((dx / distance) * pace + weave) * dt, minX(e), maxX(e));
     e.y += (dy / distance) * pace * dt;
+  },
+
+  /** Wingmen on the ship's tail, which never catch up with it. */
+  pursue(e, { dt, player }) {
+    const reach = TRENCH.wall + TRENCH.spread + e.halfW;
+    const center = clamp(player.x, FIELD.left + reach, FIELD.right - reach);
+    const x = center + (e.index - 1) * TRENCH.spread;
+    e.x += clamp(x - e.x, -55 * dt, 55 * dt);
+    e.y += clamp(player.y + TRENCH.tail - e.y, -70 * dt, 70 * dt);
+    e.y = Math.max(e.y, player.y + TRENCH.tail * 0.6);
+  },
+
+  /** Fixed to the trench: scrolls with it, down to its resting line. */
+  mounted(e, { dt }) {
+    e.y = Math.min(e.homeY, e.y + TRENCH.speed * dt);
   },
 
   boss(e, { speed }) {

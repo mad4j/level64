@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { OBSTACLE, PLAYER, RULES, TIMING, TOTAL_LEVELS } from '../../src/game/constants';
+import {
+  FIELD,
+  OBSTACLE,
+  PLAYER,
+  RULES,
+  TIMING,
+  TOTAL_LEVELS,
+  TRENCH,
+  WEAPONS,
+  WORLD_WIDTH,
+} from '../../src/game/constants';
 import { TRIBUTES } from '../../src/game/levels';
+import { SPECIES } from '../../src/game/species';
 import type { Enemy } from '../../src/game/types';
 import { World } from '../../src/game/world';
 import { botInput, idle, runUntil, STEP } from './helpers';
@@ -266,7 +277,8 @@ describe('World', () => {
 
   it('splits the asteroids of the tribute twice before they are gone', () => {
     const world = new World({ seed: 1, invulnerable: true });
-    world.newGame(1, TRIBUTES.length - 1);
+    const asteroids = TRIBUTES.findIndex((d) => 'species' in d && d.species === 'boulders');
+    world.newGame(1, asteroids);
     runUntil(world, () => world.phase === 'playing');
     const large = world.enemies.length;
     const destroyed: Record<string, number> = {};
@@ -381,5 +393,86 @@ describe('World', () => {
     );
     expect(cleared).toBe(true);
     expect(world.inventory.score).toBeGreaterThan(RULES.tributeClearBonus);
+  });
+});
+
+describe('trench bonus level', () => {
+  const trench = (): World => {
+    const world = new World({ seed: 1, invulnerable: true });
+    world.newGame(
+      1,
+      TRIBUTES.findIndex((def) => def.kind === 'trench'),
+    );
+    runUntil(world, () => world.phase === 'playing');
+    return world;
+  };
+
+  it('keeps three pursuers behind the ship, firing at it from there', () => {
+    const world = trench();
+    const margin = TRENCH.wall + PLAYER.width / 2;
+    let shotFromBehind = false;
+    for (let i = 0; i < 600; i++) {
+      // Weave all over the trench.
+      const moveX = Math.floor(i / 90) % 2 === 0 ? -1 : 1;
+      const moveY = Math.floor(i / 120) % 2 === 0 ? -1 : 1;
+      world.update(STEP, { ...idle, moveX, moveY });
+      const { x, y } = world.player;
+      expect(x).toBeGreaterThanOrEqual(FIELD.left + margin);
+      expect(x).toBeLessThanOrEqual(FIELD.right - margin);
+      expect(y).toBeLessThanOrEqual(TRENCH.lowest);
+      const pursuers = world.enemies.filter((e) => e.species === 'interceptors');
+      expect(pursuers).toHaveLength(3);
+      for (const pursuer of pursuers) expect(pursuer.y).toBeGreaterThan(y);
+      shotFromBehind ||= world.enemyShots.some((s) => s.vx === 0 && s.vy < 0 && s.y > y);
+    }
+    expect(shotFromBehind).toBe(true);
+  });
+
+  it('fires at the ship from turrets on both sides', () => {
+    const world = trench();
+    const sides = new Set<number>();
+    let shotFromSide = false;
+    const seen = runUntil(
+      world,
+      () => {
+        for (const e of world.enemies) {
+          if (e.species === 'turrets') sides.add(Math.sign(e.x - WORLD_WIDTH / 2));
+        }
+        shotFromSide ||= world.enemyShots.some((s) => s.vx !== 0);
+        return sides.size === 2 && shotFromSide;
+      },
+      () => idle,
+      20,
+    );
+    expect(seen).toBe(true);
+  });
+
+  it('is passed only by destroying the reactor at the end', () => {
+    const world = trench();
+    for (let t = 0; t < 40; t += STEP) world.update(STEP, idle);
+    expect(world.phase).toBe('playing');
+    const reactor = world.enemies.find((e) => e.species === 'reactor')!;
+    expect(reactor).toMatchObject({ y: FIELD.top + 24, hp: SPECIES.reactor.hp });
+    // The trench is over, so the scenery stands still.
+    const distance = world.trench!.distance;
+    world.update(STEP, idle);
+    expect(world.trench!.distance).toBe(distance);
+
+    // The phasor only dents it.
+    const pursuers = world.enemies.filter((e) => e !== reactor);
+    world.enemies = [reactor];
+    world.inventory.phasors = 1;
+    world.update(STEP, { ...idle, phasor: true });
+    expect(reactor.hp).toBe(SPECIES.reactor.hp - WEAPONS.phasorBossDamage);
+
+    world.enemies.push(...pursuers);
+    const cleared = runUntil(
+      world,
+      () => world.phase === 'clear',
+      () => botInput(world),
+      20,
+    );
+    expect(cleared).toBe(true);
+    expect(world.enemies).toHaveLength(0);
   });
 });

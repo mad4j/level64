@@ -96,7 +96,9 @@ export class Hud {
       this.meter(ctx, world.survivalLeft / def.seconds, NEON.green);
     } else if (world.warp) {
       this.meter(ctx, Math.min(1, world.warp.distance / world.warp.track.length), NEON.cyan);
-    } else if (def.kind === 'boss') {
+    } else if (def.kind === 'trench' && world.survivalLeft > 0) {
+      this.meter(ctx, 1 - world.survivalLeft / def.seconds, NEON.cyan);
+    } else if (def.kind === 'boss' || def.kind === 'trench') {
       const boss = world.enemies.find((e) => e.species === def.species);
       if (boss) this.meter(ctx, boss.hp / SPECIES[def.species].hp, NEON.red);
     }
@@ -142,6 +144,7 @@ export class Hud {
         if (def.kind === 'survival') line(this.t('hud.survive'), 178, 6, NEON.green);
         if (world.bonus) line(this.t('hud.bonusHint'), 178, 6, NEON.green);
         if (def.kind === 'boss') line(this.t('hud.boss'), 178, 6, NEON.red);
+        if (def.kind === 'trench') line(this.t('hud.trenchHint'), 190, 6, NEON.red);
       }
       if (level === 1 && this.touch) line(this.t('hud.drag'), 206, 5, NEON.cyan);
     } else if (phase === 'clear') {
