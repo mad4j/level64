@@ -35,7 +35,7 @@ export const isTextField = (target: EventTarget | null): boolean =>
   target instanceof HTMLInputElement && target.type === 'text';
 
 export interface InputOptions {
-  /** True while a round is being played (and keys must not scroll the page). */
+  /** True while a level is being played (and keys must not scroll the page). */
   isActive: () => boolean;
   sensitivity: () => number;
   autoFire: () => boolean;

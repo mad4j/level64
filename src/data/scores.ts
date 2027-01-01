@@ -1,20 +1,27 @@
-import { TOTAL_ROUNDS } from '../game/constants';
+import { TOTAL_LEVELS } from '../game/constants';
 import type { KeyValueStore } from './storage';
 
 export interface HighScore {
   name: string;
   score: number;
-  round: number;
+  level: number;
 }
 
 export const MAX_HIGH_SCORES = 10;
 const SCORES_KEY = 'level64.scores';
 const PROGRESS_KEY = 'level64.progress';
 
+/** Scores saved when levels were called rounds still store the number as `round`. */
+const upgrade = (value: unknown): unknown => {
+  if (typeof value !== 'object' || value === null || !('round' in value)) return value;
+  const { round, ...entry } = value;
+  return { level: round, ...entry };
+};
+
 const isHighScore = (value: unknown): value is HighScore => {
   const entry = value as Partial<HighScore> | null;
   return (
-    typeof entry?.name === 'string' && Number.isFinite(entry.score) && Number.isFinite(entry.round)
+    typeof entry?.name === 'string' && Number.isFinite(entry.score) && Number.isFinite(entry.level)
   );
 };
 
@@ -30,7 +37,7 @@ export class ScoreBoard {
 
   list(): HighScore[] {
     const raw = this.store.read(SCORES_KEY);
-    return (Array.isArray(raw) ? raw.filter(isHighScore) : [])
+    return (Array.isArray(raw) ? raw.map(upgrade).filter(isHighScore) : [])
       .sort((a, b) => b.score - a.score)
       .slice(0, MAX_HIGH_SCORES);
   }
@@ -51,15 +58,15 @@ export class ScoreBoard {
     this.store.write(SCORES_KEY, list);
   }
 
-  /** Furthest round ever reached, used by "continue". */
+  /** Furthest level ever reached, used by "continue". */
   reached(): number {
-    const round = this.store.read(PROGRESS_KEY);
-    return typeof round === 'number' && Number.isInteger(round)
-      ? Math.min(TOTAL_ROUNDS, Math.max(1, round))
+    const level = this.store.read(PROGRESS_KEY);
+    return typeof level === 'number' && Number.isInteger(level)
+      ? Math.min(TOTAL_LEVELS, Math.max(1, level))
       : 1;
   }
 
-  recordRound(round: number): void {
-    if (round > this.reached()) this.store.write(PROGRESS_KEY, round);
+  recordLevel(level: number): void {
+    if (level > this.reached()) this.store.write(PROGRESS_KEY, level);
   }
 }

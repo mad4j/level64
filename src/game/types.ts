@@ -76,7 +76,7 @@ export interface Species {
   readonly splitsInto?: SpeciesId;
 }
 
-export type RoundDef =
+export type LevelDef =
   | {
       readonly kind: 'formation';
       readonly species: SpeciesId;
@@ -90,7 +90,7 @@ export type RoundDef =
       readonly population: number;
       readonly diagonal: boolean;
     }
-  | { readonly kind: 'warp'; readonly level: number }
+  | { readonly kind: 'warp'; readonly tier: number }
   | { readonly kind: 'boss'; readonly species: SpeciesId };
 
 export interface Enemy {
@@ -162,8 +162,8 @@ export type GameEvent =
   | { type: 'score'; x: number; y: number; value: number }
   | { type: 'extraShip' }
   | { type: 'dive' }
-  | { type: 'roundStart'; round: number; kind: RoundDef['kind'] }
+  | { type: 'levelStart'; level: number; kind: LevelDef['kind'] }
   | { type: 'formationArrived' }
-  | { type: 'roundClear'; round: number; kind: RoundDef['kind'] }
+  | { type: 'levelClear'; level: number; kind: LevelDef['kind'] }
   | { type: 'gameOver' }
   | { type: 'victory' };

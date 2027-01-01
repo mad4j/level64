@@ -1,31 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER, RULES, TOTAL_ROUNDS } from '../../src/game/constants';
+import { PLAYER, RULES, TOTAL_LEVELS } from '../../src/game/constants';
 import { World } from '../../src/game/world';
 import { botInput, idle, runUntil, STEP } from './helpers';
 
-const playing = (seed = 1, round = 1): World => {
+const playing = (seed = 1, level = 1): World => {
   const world = new World({ seed });
-  world.newGame(round);
+  world.newGame(level);
   runUntil(world, () => world.phase === 'playing');
   return world;
 };
 
 describe('World', () => {
-  it('can be completed from round 1 to the Overlord', () => {
+  it('can be completed from level 1 to the Overlord', () => {
     const world = new World({ seed: 7, invulnerable: true });
     world.newGame();
     const visited = new Set<number>();
     const won = runUntil(
       world,
       () => {
-        visited.add(world.round);
+        visited.add(world.level);
         return world.phase === 'victory';
       },
       () => botInput(world),
       60 * 60,
     );
-    expect({ won, round: world.round }).toEqual({ won: true, round: TOTAL_ROUNDS });
-    expect(visited.size).toBe(TOTAL_ROUNDS);
+    expect({ won, level: world.level }).toEqual({ won: true, level: TOTAL_LEVELS });
+    expect(visited.size).toBe(TOTAL_LEVELS);
   });
 
   it('ends the game once every ship is lost', () => {
@@ -76,7 +76,7 @@ describe('World', () => {
     expect(world.enemies).toHaveLength(before - 1);
   });
 
-  it('does not count shots once the round is cleared', () => {
+  it('does not count shots once the level is cleared', () => {
     const world = playing();
     world.enemies.length = 0;
     world.update(STEP, idle);

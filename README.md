@@ -8,10 +8,10 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
 
 ## Il gioco
 
-- 42 round: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 4 round e il
+- 42 livelli: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 4 livelli e il
   boss finale _Overlord_.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica a ogni
-  nuovo round).
+  nuovo livello).
 - Nave e carica extra ogni 7500 punti; classifica locale e ripresa dal settore raggiunto.
 - Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
 - Funziona offline una volta caricato.
@@ -68,7 +68,7 @@ tests/
 ```
 
 La simulazione (`game/`) non conosce grafica né audio: emette eventi che l'app traduce in effetti.
-Per questo i test possono giocare tutti i 42 round senza browser.
+Per questo i test possono giocare tutti i 42 livelli senza browser.
 
 ## Pubblicazione
 

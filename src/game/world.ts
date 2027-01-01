@@ -1,14 +1,14 @@
 import { clamp, distanceSquared, overlaps } from '../engine/math';
 import { Rng } from '../engine/rng';
 import { aimedShot, canShoot, planAttack } from './attacks';
-import { FIELD, PLAYER, TIMING, TOTAL_ROUNDS, WEAPONS, WORLD_WIDTH } from './constants';
+import { FIELD, PLAYER, TIMING, TOTAL_LEVELS, WEAPONS, WORLD_WIDTH } from './constants';
 import { createEnemy } from './enemies';
 import { formationSlots } from './formations';
 import { Inventory } from './inventory';
+import { difficulty, levelDef, type Difficulty } from './levels';
 import { initMovement, moveEnemy, placeFalling, type MovementContext } from './movement';
-import { difficulty, roundDef, type Difficulty } from './rounds';
 import { SPECIES } from './species';
-import type { Enemy, GameEvent, InputFrame, PlayerState, Projectile, RoundDef } from './types';
+import type { Enemy, GameEvent, InputFrame, LevelDef, PlayerState, Projectile } from './types';
 import { generateWarp, hitsWall, warpCenterAt, type WarpTrack } from './warp';
 
 export type Phase = 'intro' | 'playing' | 'clear' | 'dying' | 'over' | 'victory';
@@ -45,7 +45,7 @@ const emptyStats = (): ShotStats => ({ shots: 0, hits: 0, phasors: 0 });
 /** The whole game simulation. It has no knowledge of rendering, sound or the DOM. */
 export class World {
   phase: Phase = 'over';
-  round = 1;
+  level = 1;
   /** Seconds spent in the current phase. */
   phaseTime = 0;
   /** Seconds of hit-stop left after a phasor shot. */
@@ -57,7 +57,7 @@ export class World {
   enemyShots: Projectile[] = [];
   shrapnel: Projectile[] = [];
   inventory = new Inventory();
-  roundStats = emptyStats();
+  levelStats = emptyStats();
   totalStats = emptyStats();
   readonly player: PlayerState = {
     x: PLAYER.spawnX,
@@ -74,7 +74,7 @@ export class World {
   private entries = new Map<number, Entry>();
   private bursts: Burst[] = [];
   private nextId = 1;
-  private firstRound = 1;
+  private firstLevel = 1;
   private fireTimer = 0;
   private fireCooldown = 0;
   private diveCooldown = 0;
@@ -86,24 +86,24 @@ export class World {
     this.invulnerableMode = options.invulnerable ?? false;
   }
 
-  get def(): RoundDef {
-    return roundDef(this.round);
+  get def(): LevelDef {
+    return levelDef(this.level);
   }
 
-  newGame(startRound = 1): void {
+  newGame(startLevel = 1): void {
     this.inventory = new Inventory();
     this.totalStats = emptyStats();
-    this.firstRound = startRound;
+    this.firstLevel = startLevel;
     this.events = [];
     this.player.x = PLAYER.spawnX;
     this.player.y = PLAYER.spawnY;
-    this.startRound(startRound);
+    this.startLevel(startLevel);
   }
 
-  startRound(round: number): void {
-    const def = roundDef(round);
-    this.round = round;
-    this.rules = difficulty(round);
+  startLevel(level: number): void {
+    const def = levelDef(level);
+    this.level = level;
+    this.rules = difficulty(level);
     this.phase = 'intro';
     this.phaseTime = 0;
     this.freeze = 0;
@@ -120,11 +120,11 @@ export class World {
     this.diveCooldown = 1.5;
     this.minionTimer = 5;
     this.volley = 0;
-    this.roundStats = emptyStats();
+    this.levelStats = emptyStats();
     this.player.alive = true;
     this.player.regen = 0;
     this.player.invulnerable = 0;
-    if (round !== this.firstRound) this.inventory.addPhasor();
+    if (level !== this.firstLevel) this.inventory.addPhasor();
 
     switch (def.kind) {
       case 'formation':
@@ -134,7 +134,7 @@ export class World {
         this.spawnSwarm(def);
         break;
       case 'warp':
-        this.warp = { track: generateWarp(def.level, this.rng), distance: 0 };
+        this.warp = { track: generateWarp(def.tier, this.rng), distance: 0 };
         this.player.x = warpCenterAt(this.warp.track, 0);
         this.player.y = PLAYER.warpY;
         break;
@@ -145,7 +145,7 @@ export class World {
         break;
       }
     }
-    this.emit({ type: 'roundStart', round, kind: def.kind });
+    this.emit({ type: 'levelStart', level, kind: def.kind });
   }
 
   /** Returns and clears everything that happened since the last call. */
@@ -186,7 +186,7 @@ export class World {
     }
 
     this.resolveCollisions();
-    this.checkRoundClear();
+    this.checkLevelClear();
   }
 
   private emit(event: GameEvent): void {
@@ -200,7 +200,7 @@ export class World {
     return enemy;
   }
 
-  private spawnFormation(def: Extract<RoundDef, { kind: 'formation' }>): void {
+  private spawnFormation(def: Extract<LevelDef, { kind: 'formation' }>): void {
     const slots = formationSlots(def.formation, def.count, this.rng);
     const palettes = SPECIES[def.species].palettes.length;
     const byRow = def.formation === 'grid' || def.formation === 'lines';
@@ -224,7 +224,7 @@ export class World {
     });
   }
 
-  private spawnSwarm(def: Extract<RoundDef, { kind: 'survival' }>): void {
+  private spawnSwarm(def: Extract<LevelDef, { kind: 'survival' }>): void {
     this.survivalLeft = def.seconds;
     for (let i = 0; i < def.population; i++) {
       const enemy = this.spawn(def.species, WORLD_WIDTH / 2, 0, i);
@@ -262,7 +262,7 @@ export class World {
       return;
     }
     if (this.warp) return;
-    // Nothing can be hit on the "round clear" screen, so shooting would only spoil the accuracy.
+    // Nothing can be hit on the "level clear" screen, so shooting would only spoil the accuracy.
     if (this.phase !== 'intro' && this.phase !== 'playing') return;
     if (input.fire && this.fireCooldown <= 0 && this.playerShots.length < WEAPONS.maxBullets) {
       this.fireCooldown = WEAPONS.fireInterval;
@@ -273,7 +273,7 @@ export class World {
         vy: -WEAPONS.bulletSpeed,
         ttl: 2,
       });
-      this.roundStats.shots++;
+      this.levelStats.shots++;
       this.totalStats.shots++;
       this.emit({ type: 'shoot' });
     }
@@ -293,7 +293,7 @@ export class World {
     if (!target) return;
 
     this.inventory.phasors--;
-    this.roundStats.phasors++;
+    this.levelStats.phasors++;
     this.totalStats.phasors++;
     this.freeze = WEAPONS.phasorFreeze;
     this.emit({
@@ -379,7 +379,7 @@ export class World {
       rng: this.rng,
       tryDive: (enemy) => {
         if (enemy !== diver) return false;
-        this.diveCooldown = Math.max(0.5, 2.2 - this.round * 0.04);
+        this.diveCooldown = Math.max(0.5, 2.2 - this.level * 0.04);
         this.emit({ type: 'dive' });
         return true;
       },
@@ -461,7 +461,7 @@ export class World {
     }
     if (warp.distance >= track.length) {
       this.award(1300 + 100 * this.rng.int(0, 4), p.x, p.y - 14);
-      this.completeRound();
+      this.completeLevel();
     }
   }
 
@@ -471,7 +471,7 @@ export class World {
         (e) => e.visible && overlaps(shot.x, shot.y, 1, 3, e.x, e.y, e.halfW, e.halfH),
       );
       if (!target) return true;
-      this.roundStats.hits++;
+      this.levelStats.hits++;
       this.totalStats.hits++;
       this.damage(target, 1);
       return false;
@@ -585,7 +585,7 @@ export class World {
     this.emit({ type: 'regenerate', x: p.x, y: p.y });
   }
 
-  private checkRoundClear(): void {
+  private checkLevelClear(): void {
     if (this.phase !== 'playing' || this.warp) return;
     if (this.def.kind === 'survival') {
       if (this.survivalLeft > 0) return;
@@ -599,24 +599,24 @@ export class World {
     } else if (this.enemies.length > 0) {
       return;
     }
-    this.completeRound();
+    this.completeLevel();
   }
 
-  private completeRound(): void {
+  private completeLevel(): void {
     this.phase = 'clear';
     this.phaseTime = 0;
     this.enemyShots = [];
     this.shrapnel = [];
     this.bursts = [];
-    this.emit({ type: 'roundClear', round: this.round, kind: this.def.kind });
+    this.emit({ type: 'levelClear', level: this.level, kind: this.def.kind });
   }
 
   private advance(): void {
-    if (this.round >= TOTAL_ROUNDS) {
+    if (this.level >= TOTAL_LEVELS) {
       this.phase = 'victory';
       this.emit({ type: 'victory' });
       return;
     }
-    this.startRound(this.round + 1);
+    this.startLevel(this.level + 1);
   }
 }

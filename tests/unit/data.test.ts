@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_HIGH_SCORES, ScoreBoard } from '../../src/data/scores';
 import { defaultSettings, loadSettings, saveSettings } from '../../src/data/settings';
 import { createStore } from '../../src/data/storage';
-import { TOTAL_ROUNDS } from '../../src/game/constants';
+import { TOTAL_LEVELS } from '../../src/game/constants';
 
 const memoryStorage = (initial: Record<string, string> = {}): Storage => {
   const data = new Map(Object.entries(initial));
@@ -44,12 +44,12 @@ describe('score board', () => {
   it('keeps only the best entries, sorted, with clean initials', () => {
     const board = new ScoreBoard(storeFor());
     for (let i = 1; i <= MAX_HIGH_SCORES + 2; i++) {
-      board.add({ name: 'm<d4j', score: i * 100, round: i });
+      board.add({ name: 'm<d4j', score: i * 100, level: i });
     }
 
     const list = board.list();
     expect(list).toHaveLength(MAX_HIGH_SCORES);
-    expect(list[0]).toEqual({ name: 'MD4', score: 1200, round: 12 });
+    expect(list[0]).toEqual({ name: 'MD4', score: 1200, level: 12 });
     expect(board.best()).toBe(1200);
     expect(board.qualifies(300)).toBe(false);
     expect(board.qualifies(301)).toBe(true);
@@ -63,13 +63,26 @@ describe('score board', () => {
     expect(board.qualifies(0)).toBe(false);
   });
 
+  it('keeps scores saved when levels were called rounds', () => {
+    const board = new ScoreBoard(
+      storeFor(memoryStorage({ 'level64.scores': '[{"name":"OLD","score":500,"round":7}]' })),
+    );
+    expect(board.list()).toEqual([{ name: 'OLD', score: 500, level: 7 }]);
+
+    board.add({ name: 'NEW', score: 900, level: 9 });
+    expect(board.list()).toEqual([
+      { name: 'NEW', score: 900, level: 9 },
+      { name: 'OLD', score: 500, level: 7 },
+    ]);
+  });
+
   it('only moves the continue point forward, within the game', () => {
     const board = new ScoreBoard(storeFor());
-    board.recordRound(9);
-    board.recordRound(3);
+    board.recordLevel(9);
+    board.recordLevel(3);
     expect(board.reached()).toBe(9);
-    board.recordRound(999);
-    expect(board.reached()).toBe(TOTAL_ROUNDS);
+    board.recordLevel(999);
+    expect(board.reached()).toBe(TOTAL_LEVELS);
   });
 });
 
