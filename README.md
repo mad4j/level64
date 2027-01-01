@@ -14,7 +14,8 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   ai classici arcade (Space Invaders, Galaga, Centipede, Pac-Man, Asteroids) scelto a caso, fuori
   dal conteggio dei 64:
   difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
-  azzerano quando l'astronave viene distrutta.
+  azzerano quando l'astronave viene distrutta. In Centipede i funghi fermano i colpi finché non
+  vengono abbattuti e i segmenti si staccano rotolando verso l'astronave.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica per ogni
   livello finito).
 - Nave extra ogni 15000 punti; classifica locale e ripresa dal settore raggiunto.

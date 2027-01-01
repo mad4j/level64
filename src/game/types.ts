@@ -117,6 +117,8 @@ export type LevelDef =
       readonly species: SpeciesId;
       readonly formation: FormationId;
       readonly count: number;
+      /** Mushrooms scattered across the field, which stop the ship's shots. */
+      readonly obstacles?: number;
     }
   | {
       readonly kind: 'survival';
@@ -150,6 +152,12 @@ export interface Enemy {
   palette: number;
   /** Seconds of the white hit flash left. */
   flash: number;
+}
+
+export interface Obstacle {
+  x: number;
+  y: number;
+  hp: number;
 }
 
 export interface Projectile {

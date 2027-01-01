@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER, RULES, TIMING, TOTAL_LEVELS } from '../../src/game/constants';
+import { OBSTACLE, PLAYER, RULES, TIMING, TOTAL_LEVELS } from '../../src/game/constants';
 import { TRIBUTES } from '../../src/game/levels';
+import type { Enemy } from '../../src/game/types';
 import { World } from '../../src/game/world';
 import { botInput, idle, runUntil, STEP } from './helpers';
 
@@ -297,6 +298,45 @@ describe('World', () => {
     }
     // Ten seconds cover a few runs, each on its own row.
     expect([27, 39, 51, 63].every((y) => rows.has(y))).toBe(true);
+  });
+
+  const startCentipede = (): World => {
+    const world = new World({ seed: 1, invulnerable: true });
+    const centipede = TRIBUTES.findIndex((d) => 'species' in d && d.species === 'centipede');
+    world.newGame(1, centipede);
+    runUntil(world, () => world.phase === 'playing');
+    return world;
+  };
+
+  it('stops shots with the mushrooms of the centipede until they are shot down', () => {
+    const world = startCentipede();
+    expect(world.obstacles).toHaveLength(24);
+    const target = { x: 96, y: 189, hp: OBSTACLE.hp };
+    world.obstacles = [target];
+    world.enemies = world.enemies.slice(-1);
+    world.player.x = target.x;
+    runUntil(
+      world,
+      () => world.obstacles.length === 0,
+      () => ({ ...idle, fire: true }),
+      5,
+    );
+    expect(world.obstacles).toEqual([]);
+    expect(target.hp).toBe(0);
+    expect(world.levelStats.hits).toBe(0);
+  });
+
+  it('rolls centipede segments down at the ship, which then rejoin the chain', () => {
+    const world = startCentipede();
+    let rolling: Enemy | undefined;
+    runUntil(world, () => {
+      rolling = world.enemies.find((e) => e.mode === 'attacking');
+      return rolling !== undefined;
+    });
+    const start = rolling!.y;
+    expect(runUntil(world, () => rolling!.mode === 'returning', undefined, 10)).toBe(true);
+    expect(start).toBeLessThan(world.player.y);
+    expect(runUntil(world, () => rolling!.mode === 'formation', undefined, 10)).toBe(true);
   });
 
   it('plays no tribute after a warp without enough gems', () => {

@@ -57,6 +57,20 @@ export const GEM = {
   maxDelay: 6,
 } as const;
 
+/** Mushrooms standing between the ship and the enemies of some levels. */
+export const OBSTACLE = {
+  halfW: 3,
+  halfH: 2.5,
+  /** Shots needed to clear one. */
+  hp: 3,
+  /** Grid they are scattered on, clear of the top of the field and of the ship. */
+  columns: 15,
+  rows: 11,
+  left: FIELD.left + 9,
+  top: FIELD.top + 52,
+  gap: 12,
+} as const;
+
 export const TIMING = {
   intro: 2.2,
   clear: 3,
