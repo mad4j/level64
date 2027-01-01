@@ -39,7 +39,7 @@ export const WEAPONS = {
 export const RULES = {
   startingSpareShips: 2,
   startingPhasors: 1,
-  bonusEvery: 1_500,
+  bonusEvery: 4_500,
   maxSpareShips: 7,
   maxPhasors: 7,
   /** Points given instead of a ship or a phasor charge earned with a full stock. */
