@@ -102,7 +102,7 @@ describe('World', () => {
   });
 
   it('keeps survival waves alive until the timer runs out', () => {
-    const world = playing(3, 7);
+    const world = playing(3, 6);
     const population = world.enemies.length;
     world.inventory.phasors = 1;
     world.enemies[0]!.y = 100;

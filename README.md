@@ -8,7 +8,7 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
 
 ## Il gioco
 
-- 42 livelli: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 4 livelli e il
+- 64 livelli: formazioni da eliminare, assalti a sopravvivenza, un tunnel warp ogni 8 livelli e il
   boss finale _Overlord_.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica a ogni
   nuovo livello).
@@ -68,7 +68,7 @@ tests/
 ```
 
 La simulazione (`game/`) non conosce grafica né audio: emette eventi che l'app traduce in effetti.
-Per questo i test possono giocare tutti i 42 livelli senza browser.
+Per questo i test possono giocare tutti i 64 livelli senza browser.
 
 ## Pubblicazione
 
