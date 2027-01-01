@@ -28,6 +28,10 @@ function crawlRow(n: number): number {
   return k < CRAWL_ROWS ? k : period - k;
 }
 
+/** Fall speed of a crawler that broke off, and speed it rejoins the chain with. */
+const ROLL_SPEED = 56;
+const REJOIN_SPEED = 150;
+
 const ramp = (age: number): number => Math.min(1, age);
 const minX = (e: Enemy): number => FIELD.left + e.halfW;
 const maxX = (e: Enemy): number => FIELD.right - e.halfW;
@@ -95,6 +99,31 @@ export function initMovement(e: Enemy, movement: MovementId, rng: Rng, diagonal 
 export function placeFalling(e: Enemy, rng: Rng, spread: number): void {
   e.x = rng.range(FIELD.left + e.halfW, FIELD.right - e.halfW);
   e.y = FIELD.top - e.halfH - rng.range(0, spread);
+}
+
+/** Swoops towards the player, then comes back in from the top of the field. */
+function plunge(e: Enemy, { dt, speed, player }: MovementContext): void {
+  e.vx = clamp(e.vx + Math.sign(player.x - e.x) * 70 * dt, -55, 55);
+  e.x += e.vx * speed * dt;
+  e.y += e.vy * speed * dt;
+  bounceX(e);
+  if (e.y > FIELD.bottom + e.halfH) {
+    e.y = FIELD.top - e.halfH;
+    e.mode = 'returning';
+  }
+}
+
+/** Flies back to its place, which may be moving, and takes it again. */
+function rejoin(e: Enemy, x: number, y: number, step: number): void {
+  const dx = x - e.x;
+  const dy = y - e.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance <= step) {
+    e.mode = 'formation';
+  } else {
+    e.x += (dx / distance) * step;
+    e.y += (dy / distance) * step;
+  }
 }
 
 type Mover = (e: Enemy, ctx: MovementContext) => void;
@@ -253,18 +282,37 @@ const MOVERS: Record<MovementId, Mover> = {
     e.y = FIELD.top + 10 + ((travel * 8.5) % 185);
   },
 
-  /** Side to side across the whole field, stepping one row at every wall. */
-  crawl(e, { speed }) {
+  /**
+   * Side to side across the whole field, stepping one row at every wall. Now and then
+   * a segment breaks off and rolls down at the player.
+   */
+  crawl(e, ctx) {
+    const { dt, speed, player, tryDive } = ctx;
+    if (e.mode === 'attacking') {
+      plunge(e, ctx);
+      return;
+    }
     const travel = e.age * speed * 52 - e.index * CRAWL_GAP;
-    e.visible = travel > 0;
     const width = maxX(e) - minX(e);
     const leg = width + CRAWL_ROW;
     const n = Math.floor(Math.max(0, travel) / leg);
     const along = Math.max(0, travel) - n * leg;
     const run = Math.min(along, width);
-    e.x = n % 2 === 0 ? minX(e) + run : maxX(e) - run;
+    const x = n % 2 === 0 ? minX(e) + run : maxX(e) - run;
     const row = crawlRow(n);
-    e.y = CRAWL_TOP + row * CRAWL_ROW + (along - run) * (crawlRow(n + 1) - row);
+    const y = CRAWL_TOP + row * CRAWL_ROW + (along - run) * (crawlRow(n + 1) - row);
+    if (e.mode === 'returning') {
+      rejoin(e, x, y, REJOIN_SPEED * speed * dt);
+      return;
+    }
+    e.visible = travel > 0;
+    e.x = x;
+    e.y = y;
+    if (e.visible && player.alive && tryDive(e)) {
+      e.mode = 'attacking';
+      e.vx = clamp((player.x - e.x) * 0.5, -40, 40);
+      e.vy = ROLL_SPEED;
+    }
   },
 
   /** Straight drift in any direction, leaving one side and coming back from the other. */
@@ -283,7 +331,8 @@ const MOVERS: Record<MovementId, Mover> = {
     if (e.y > FIELD.bottom + e.halfH) placeFalling(e, rng, 30);
   },
 
-  dive(e, { dt, speed, player, tryDive }) {
+  dive(e, ctx) {
+    const { dt, speed, player, tryDive } = ctx;
     const sway = Math.sin(e.age * 0.9) * 10 * ramp(e.age);
     if (e.mode === 'formation') {
       e.x = e.homeX + sway;
@@ -294,25 +343,9 @@ const MOVERS: Record<MovementId, Mover> = {
         e.vy = 56;
       }
     } else if (e.mode === 'attacking') {
-      e.vx = clamp(e.vx + Math.sign(player.x - e.x) * 70 * dt, -55, 55);
-      e.x += e.vx * speed * dt;
-      e.y += e.vy * speed * dt;
-      bounceX(e);
-      if (e.y > FIELD.bottom + e.halfH) {
-        e.y = FIELD.top - e.halfH;
-        e.mode = 'returning';
-      }
+      plunge(e, ctx);
     } else {
-      const dx = e.homeX + sway - e.x;
-      const dy = e.homeY - e.y;
-      const distance = Math.hypot(dx, dy);
-      const step = 62 * speed * dt;
-      if (distance <= step) {
-        e.mode = 'formation';
-      } else {
-        e.x += (dx / distance) * step;
-        e.y += (dy / distance) * step;
-      }
+      rejoin(e, e.homeX + sway, e.homeY, 62 * speed * dt);
     }
   },
 

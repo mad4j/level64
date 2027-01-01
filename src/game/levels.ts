@@ -1,7 +1,11 @@
 import { TOTAL_LEVELS, WARP_EVERY } from './constants';
 import type { FormationId, LevelDef, SpeciesId } from './types';
 
-const formation = (species: SpeciesId, shape: FormationId, count: number): LevelDef => ({
+const formation = (
+  species: SpeciesId,
+  shape: FormationId,
+  count: number,
+): Extract<LevelDef, { kind: 'formation' }> => ({
   kind: 'formation',
   species,
   formation: shape,
@@ -109,7 +113,7 @@ export function levelDef(level: number): LevelDef {
 export const TRIBUTES: readonly LevelDef[] = [
   formation('invaders', 'lines', 34),
   formation('raiders', 'grid', 26),
-  formation('centipede', 'chain', 30),
+  { ...formation('centipede', 'chain', 30), obstacles: 24 },
   formation('ghosts', 'grid', 16),
   formation('boulders', 'scatter', 6),
   { kind: 'trench', species: 'reactor', seconds: 24 },

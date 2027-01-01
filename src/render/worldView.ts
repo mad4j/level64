@@ -8,6 +8,15 @@ import type { SpriteCache, CachedSprite } from './spriteCache';
 
 export const PLAYER_COLORS = ['#e8f4ff', NEON.cyan] as const;
 
+/** Mushroom colours, by hits left. */
+const OBSTACLE_COLORS = [
+  [NEON.red, NEON.white],
+  [NEON.yellow, NEON.white],
+  [NEON.green, NEON.white],
+] as const;
+/** Radians per second of a centipede segment rolling down. */
+const ROLL_SPIN = 12;
+
 /** Random directions used to scatter the ship's pixels while it reassembles. */
 const SHARDS = (() => {
   const rng = new Rng(13);
@@ -75,6 +84,7 @@ export class WorldView {
     ctx.clip();
     if (world.warp) this.drawTunnel(ctx, world);
     if (world.trench) this.drawTrench(ctx, world.trench.distance);
+    this.drawObstacles(ctx, world, scale);
     this.drawEnemies(ctx, world, scale);
     this.drawProjectiles(ctx, world);
     if (world.gem) {
@@ -85,6 +95,13 @@ export class WorldView {
     ctx.restore();
   }
 
+  private drawObstacles(ctx: CanvasRenderingContext2D, world: World, scale: number): void {
+    for (const { x, y, hp } of world.obstacles) {
+      const sprite = this.sprites.get('toadstool', 0, OBSTACLE_COLORS[hp - 1]!);
+      drawSprite(ctx, sprite, x, y, scale);
+    }
+  }
+
   private drawEnemies(ctx: CanvasRenderingContext2D, world: World, scale: number): void {
     for (const enemy of world.enemies) {
       if (!enemy.visible) continue;
@@ -92,6 +109,14 @@ export class WorldView {
       const frame = (Math.floor(this.time * 4 + enemy.index * 0.35) % 2) as 0 | 1;
       const colors = species.palettes[enemy.palette]!;
       const sprite = this.sprites.get(species.sprite, frame, colors, enemy.flash > 0);
+      if (species.movement === 'crawl' && enemy.mode === 'attacking') {
+        ctx.save();
+        ctx.translate(enemy.x, enemy.y);
+        ctx.rotate(enemy.age * ROLL_SPIN * (Math.sign(enemy.vx) || 1));
+        drawSprite(ctx, sprite, 0, 0, scale);
+        ctx.restore();
+        continue;
+      }
       drawSprite(ctx, sprite, enemy.x, enemy.y, scale);
     }
   }
