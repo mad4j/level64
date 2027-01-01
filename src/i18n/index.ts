@@ -45,7 +45,7 @@ const en = {
   'help.keys':
     'Keys: arrows/WASD move, Space/Z fire, X/Shift phasor, P pause, M mute, Backspace self-destruct.',
   'help.pad': 'Gamepad: stick move, A fire, B/X phasor, Start pause.',
-  'help.bonus': 'A phasor charge every level; an extra ship and charge every 15000 points.',
+  'help.bonus': 'A phasor charge for each level you finish; an extra ship every 15000 points.',
   'install.ios': 'On iPhone and iPad: Share, then “Add to Home Screen”.',
   'hud.level': 'LEVEL {n}',
   'hud.bonus': 'BONUS LEVEL',
@@ -121,7 +121,7 @@ const it: Record<MessageKey, string> = {
   'help.keys':
     'Tasti: frecce/WASD muovi, Spazio/Z spara, X/Shift phasor, P pausa, M muto, Backspace autodistruzione.',
   'help.pad': 'Gamepad: stick muovi, A spara, B/X phasor, Start pausa.',
-  'help.bonus': 'Una carica phasor a ogni livello; nave e carica extra ogni 15000 punti.',
+  'help.bonus': 'Una carica phasor per ogni livello finito; una nave extra ogni 15000 punti.',
   'install.ios': 'Su iPhone e iPad: Condividi, poi “Aggiungi a Home”.',
   'hud.level': 'LIVELLO {n}',
   'hud.bonus': 'LIVELLO BONUS',

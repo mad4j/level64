@@ -6,17 +6,14 @@ const BOIL_RATE = 7;
 const STRIP = 3;
 /** Largest shift of a strip, in world units. */
 const WOBBLE = 0.7;
-const HATCH = 4;
 
 /**
- * Turns the finished frame into a pencil drawing: wobbly lines, a second faint
- * stroke and hatched fills. Colours are still those before the screen is
- * inverted, so adding light here means adding graphite.
+ * Turns the finished frame into a pencil drawing: wobbly lines and a second faint
+ * stroke. Colours are still those before the screen is inverted, so adding light
+ * here means adding graphite.
  */
 export class Sketch {
   private readonly copy = document.createElement('canvas');
-  private hatch: CanvasPattern | null = null;
-  private hatchScale = 0;
 
   apply(ctx: CanvasRenderingContext2D, scale: number, time: number): void {
     const { canvas } = ctx;
@@ -41,11 +38,6 @@ export class Sketch {
     ctx.globalCompositeOperation = 'lighten';
     ctx.globalAlpha = 0.5;
     ctx.drawImage(pen, scale, Math.round(scale / 2));
-
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = this.hatching(ctx, scale);
-    ctx.fillRect(0, 0, width, height);
     ctx.restore();
   }
 
@@ -57,28 +49,5 @@ export class Sketch {
     }
     copy.getContext('2d')!.drawImage(source, 0, 0);
     return copy;
-  }
-
-  /** Diagonal strokes, visible only on what is bright enough to be shaded. */
-  private hatching(ctx: CanvasRenderingContext2D, scale: number): CanvasPattern {
-    if (this.hatch && this.hatchScale === scale) return this.hatch;
-    const size = HATCH * scale;
-    const tile = document.createElement('canvas');
-    tile.width = size;
-    tile.height = size;
-    const pen = tile.getContext('2d')!;
-    pen.fillStyle = '#ffffff';
-    pen.fillRect(0, 0, size, size);
-    pen.strokeStyle = '#a8a8a8';
-    pen.lineWidth = scale * 0.8;
-    pen.beginPath();
-    for (const offset of [-size, 0, size]) {
-      pen.moveTo(offset, size);
-      pen.lineTo(offset + size, 0);
-    }
-    pen.stroke();
-    this.hatch = ctx.createPattern(tile, 'repeat')!;
-    this.hatchScale = scale;
-    return this.hatch;
   }
 }

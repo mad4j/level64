@@ -49,7 +49,7 @@ const title: Builder = (ctx) => {
   return h(
     'section',
     { class: 'title' },
-    h('h1', { class: 'logo' }, 'LEVEL64'),
+    h('h1', { class: 'logo' }, h('span', {}, 'LEVEL'), '64'),
     h('p', { class: 'tagline' }, t('title.tagline')),
     h(
       'nav',
@@ -83,7 +83,7 @@ const title: Builder = (ctx) => {
       { class: 'repo', href: REPOSITORY_URL, target: '_blank', rel: 'noopener noreferrer' },
       REPOSITORY_URL,
     ),
-    h('p', { class: 'version' }, `v${__APP_VERSION__}`),
+    h('p', { class: 'version' }, `v${__APP_VERSION__} build ${__APP_BUILD__}`),
   );
 };
 
