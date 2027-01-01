@@ -7,6 +7,8 @@ export interface Settings {
   /** 0..1 */
   volume: number;
   crt: boolean;
+  /** White background with shades of grey. */
+  mono: boolean;
   vibration: boolean;
   autoFire: boolean;
   /** Finger-to-ship movement ratio. */
@@ -21,6 +23,7 @@ export const defaultSettings = (languages: readonly string[]): Settings => ({
   music: true,
   volume: 0.7,
   crt: true,
+  mono: false,
   vibration: true,
   autoFire: true,
   sensitivity: 1.25,
@@ -45,6 +48,7 @@ export function loadSettings(store: KeyValueStore, languages: readonly string[])
     music: flag(data.music, defaults.music),
     volume: number(data.volume, 0, 1, defaults.volume),
     crt: flag(data.crt, defaults.crt),
+    mono: flag(data.mono, defaults.mono),
     vibration: flag(data.vibration, defaults.vibration),
     autoFire: flag(data.autoFire, defaults.autoFire),
     sensitivity: number(data.sensitivity, 0.75, 2, defaults.sensitivity),
