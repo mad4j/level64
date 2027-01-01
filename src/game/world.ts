@@ -1,7 +1,17 @@
 import { clamp, distanceSquared, overlaps } from '../engine/math';
 import { Rng } from '../engine/rng';
 import { aimedShot, canShoot, planAttack } from './attacks';
-import { FIELD, GEM, PLAYER, RULES, TIMING, TOTAL_LEVELS, WEAPONS, WORLD_WIDTH } from './constants';
+import {
+  FIELD,
+  GEM,
+  PLAYER,
+  RULES,
+  TIMING,
+  TOTAL_LEVELS,
+  TRENCH,
+  WEAPONS,
+  WORLD_WIDTH,
+} from './constants';
 import { createEnemy } from './enemies';
 import { formationSlots } from './formations';
 import { Inventory } from './inventory';
@@ -50,8 +60,11 @@ export class World {
   phaseTime = 0;
   /** Seconds of hit-stop left after a phasor shot. */
   freeze = 0;
+  /** Seconds left to survive, or to fly before the end of the trench. */
   survivalLeft = 0;
   warp: { readonly track: WarpTrack; distance: number } | null = null;
+  /** How far the trench has scrolled. */
+  trench: { distance: number } | null = null;
   enemies: Enemy[] = [];
   playerShots: Projectile[] = [];
   enemyShots: Projectile[] = [];
@@ -86,6 +99,7 @@ export class World {
   private fireCooldown = 0;
   private diveCooldown = 0;
   private minionTimer = 0;
+  private turretTimer = 0;
   private volley = 0;
 
   constructor(options: WorldOptions = {}) {
@@ -131,6 +145,7 @@ export class World {
     this.freeze = 0;
     this.survivalLeft = 0;
     this.warp = null;
+    this.trench = null;
     this.enemies = [];
     this.playerShots = [];
     this.enemyShots = [];
@@ -169,6 +184,9 @@ export class World {
         boss.y = -20;
         break;
       }
+      case 'trench':
+        this.startTrench(def);
+        break;
     }
     this.emit({ type: 'levelStart', level, kind: def.kind });
   }
@@ -189,6 +207,7 @@ export class World {
     this.phaseTime += dt;
     this.updatePlayer(dt, input);
     this.updateProjectiles(dt);
+    this.scrollTrench(dt);
 
     switch (this.phase) {
       case 'intro':
@@ -267,6 +286,23 @@ export class World {
     }
   }
 
+  private startTrench(def: Extract<LevelDef, { kind: 'trench' }>): void {
+    this.trench = { distance: 0 };
+    this.survivalLeft = def.seconds;
+    this.turretTimer = 0.5;
+    this.player.x = PLAYER.spawnX;
+    this.player.y = TRENCH.lowest;
+    // Three pursuers close in from behind.
+    for (let i = 0; i < 3; i++) {
+      const x = WORLD_WIDTH / 2 + (i - 1) * TRENCH.spread;
+      const enemy = this.spawn('interceptors', x, TRENCH.lowest + TRENCH.tail, i);
+      // They take turns to open fire.
+      enemy.timer = 1 + i * 0.7;
+      enemy.y = FIELD.bottom + 20;
+      this.entries.set(enemy.id, { x, y: enemy.y, delay: i * 0.2 });
+    }
+  }
+
   private updatePlayer(dt: number, input: InputFrame): void {
     const p = this.player;
     if (!p.alive) return;
@@ -282,11 +318,13 @@ export class World {
     const halfW = PLAYER.width / 2;
     const halfH = PLAYER.height / 2;
     const dx = clamp(input.moveX, -1, 1) * step + input.dragX;
-    p.x = clamp(p.x + dx, FIELD.left + halfW, FIELD.right - halfW);
+    const margin = halfW + (this.trench ? TRENCH.wall : 0);
+    p.x = clamp(p.x + dx, FIELD.left + margin, FIELD.right - margin);
     // While reassembling, and inside a warp tunnel, the ship only moves sideways.
     if (p.regen === 0 && !this.warp) {
       const dy = clamp(input.moveY, -1, 1) * step + input.dragY;
-      p.y = clamp(p.y + dy, FIELD.top + halfH, FIELD.bottom - halfH);
+      const lowest = this.trench ? TRENCH.lowest : FIELD.bottom - halfH;
+      p.y = clamp(p.y + dy, FIELD.top + halfH, lowest);
     }
 
     this.fireCooldown -= dt;
@@ -337,8 +375,8 @@ export class World {
       x2: target.x,
       y2: target.y,
     });
-    const isBoss = SPECIES[target.species].movement === 'boss';
-    this.damage(target, isBoss ? WEAPONS.phasorBossDamage : target.hp);
+    const { armoured } = SPECIES[target.species];
+    this.damage(target, armoured ? WEAPONS.phasorBossDamage : target.hp);
   }
 
   private inField(x: number): boolean {
@@ -386,8 +424,13 @@ export class World {
       return;
     }
     this.updateEnemies(dt);
+    const def = this.def;
+    if (def.kind === 'trench') {
+      this.updateTrench(dt, def);
+      return;
+    }
     this.updateAttacks(dt);
-    if (this.def.kind === 'survival') {
+    if (def.kind === 'survival') {
       this.survivalLeft = Math.max(0, this.survivalLeft - dt);
     }
   }
@@ -500,6 +543,73 @@ export class World {
     }
   }
 
+  /** The scenery stops once the end of the trench is in place. */
+  private scrollTrench(dt: number): void {
+    if (!this.trench) return;
+    const def = this.def;
+    const arrived =
+      this.survivalLeft === 0 &&
+      !this.enemies.some(
+        (e) => def.kind === 'trench' && e.species === def.species && e.y < e.homeY,
+      );
+    if (!arrived) this.trench.distance += TRENCH.speed * dt;
+  }
+
+  private updateTrench(dt: number, def: Extract<LevelDef, { kind: 'trench' }>): void {
+    if (this.survivalLeft > 0) {
+      this.survivalLeft = Math.max(0, this.survivalLeft - dt);
+      if (this.survivalLeft === 0) {
+        const target = this.spawn(def.species, WORLD_WIDTH / 2, FIELD.top - 8, 0);
+        target.homeY = FIELD.top + 24;
+      } else if (this.survivalLeft > TRENCH.clearRun) {
+        this.spawnTurrets(dt);
+      }
+    }
+    // Turrets left behind are gone for good.
+    this.enemies = this.enemies.filter((e) => e.y < FIELD.bottom + e.halfH);
+    this.fireTrench(dt);
+  }
+
+  private spawnTurrets(dt: number): void {
+    this.turretTimer -= dt;
+    if (this.turretTimer > 0) return;
+    this.turretTimer = TRENCH.turretEvery;
+    const inset = TRENCH.wall + 4;
+    const x = this.rng.sign() < 0 ? FIELD.left + inset : FIELD.right - inset;
+    const turret = this.spawn('turrets', x, FIELD.top - 4, this.nextId);
+    // It never stops: it scrolls away with the trench.
+    turret.homeY = Infinity;
+    turret.timer = 0.5;
+  }
+
+  /** Every pursuer and turret fires on its own clock. */
+  private fireTrench(dt: number): void {
+    const p = this.player;
+    if (!p.alive) return;
+    const speed = this.rules.bulletSpeed;
+    for (const e of this.enemies) {
+      e.timer -= dt;
+      if (e.timer > 0 || this.enemyShots.length >= this.rules.maxEnemyBullets) continue;
+      if (e.species === 'interceptors') {
+        // Straight up the screen, from behind the ship.
+        this.enemyShots.push({ x: e.x, y: e.y - e.halfH, vx: 0, vy: -speed * 0.55, ttl: 10 });
+        e.timer = TRENCH.pursuerReload * this.rng.range(0.8, 1.2);
+      } else if (
+        e.species === 'turrets' &&
+        e.y > FIELD.top &&
+        e.y < p.y + 8 &&
+        // No point-blank shots, which could not be dodged.
+        Math.hypot(p.x - e.x, p.y - e.y) > 36
+      ) {
+        this.enemyShots.push(aimedShot(e, p.x, p.y - e.halfH, speed * 0.65));
+        e.timer = TRENCH.turretReload * this.rng.range(0.8, 1.2);
+      } else {
+        continue;
+      }
+      this.emit({ type: 'enemyShoot' });
+    }
+  }
+
   private updateGem(dt: number): void {
     if (this.gemDelay !== null) {
       this.gemDelay -= dt;
@@ -567,7 +677,7 @@ export class World {
       (e) => e.visible && touches(e.x, e.y, e.halfW * 0.75, e.halfH * 0.75),
     );
     if (rammed) {
-      if (SPECIES[rammed.species].movement !== 'boss') this.damage(rammed, rammed.hp);
+      if (!SPECIES[rammed.species].armoured) this.damage(rammed, rammed.hp);
       this.killPlayer();
     }
   }
@@ -658,8 +768,11 @@ export class World {
 
   private checkLevelClear(): void {
     if (this.phase !== 'playing' || this.warp) return;
-    if (this.def.kind === 'survival') {
+    const def = this.def;
+    if (def.kind === 'survival' || def.kind === 'trench') {
+      // A survival wave ends on time, a trench run only once its target is destroyed.
       if (this.survivalLeft > 0) return;
+      if (def.kind === 'trench' && this.enemies.some((e) => e.species === def.species)) return;
       for (const e of this.enemies) {
         if (e.y > FIELD.top) {
           const color = SPECIES[e.species].palettes[e.palette]![0];

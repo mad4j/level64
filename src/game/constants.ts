@@ -48,6 +48,25 @@ export const RULES = {
   gemsPerBonus: 5,
 } as const;
 
+/** The scrolling channel of the trench bonus level. */
+export const TRENCH = {
+  /** Width of each side wall. */
+  wall: 16,
+  /** Scroll speed, in world units per second. */
+  speed: 60,
+  /** The ship cannot fly below this line, which leaves room for its pursuers. */
+  lowest: FIELD.bottom - 44,
+  /** How far below the ship the pursuers fly, and how far apart. */
+  tail: 40,
+  spread: 24,
+  turretEvery: 1.1,
+  /** No new turrets in the last seconds of the run. */
+  clearRun: 3,
+  /** Seconds between two shots of the same enemy. */
+  pursuerReload: 2.1,
+  turretReload: 1.4,
+} as const;
+
 export const GEM = {
   /** Fall speed, in world units per second. */
   speed: 65,

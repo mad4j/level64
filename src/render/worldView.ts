@@ -1,6 +1,6 @@
 import { expandRows, SPRITES } from '../content/sprites';
 import { Rng } from '../engine/rng';
-import { FIELD, GEM, PLAYER } from '../game/constants';
+import { FIELD, GEM, PLAYER, TRENCH } from '../game/constants';
 import { NEON, SPECIES } from '../game/species';
 import type { World } from '../game/world';
 import { warpCenterAt } from '../game/warp';
@@ -74,6 +74,7 @@ export class WorldView {
     ctx.rect(FIELD.left, FIELD.top, FIELD.right - FIELD.left, FIELD.bottom - FIELD.top);
     ctx.clip();
     if (world.warp) this.drawTunnel(ctx, world);
+    if (world.trench) this.drawTrench(ctx, world.trench.distance);
     this.drawEnemies(ctx, world, scale);
     this.drawProjectiles(ctx, world);
     if (world.gem) {
@@ -156,6 +157,47 @@ export class WorldView {
     ctx.globalCompositeOperation = 'source-over';
 
     drawSprite(ctx, this.sprites.get('player', 0, PLAYER_COLORS), p.x, p.y, scale);
+  }
+
+  /** A rusty channel seen from above, with its walls along the sides. */
+  private drawTrench(ctx: CanvasRenderingContext2D, distance: number): void {
+    const { left, right, top, bottom } = FIELD;
+    const { wall } = TRENCH;
+    const height = bottom - top;
+    const floor = right - left - wall * 2;
+
+    ctx.fillStyle = '#160d08';
+    ctx.fillRect(left, top, right - left, height);
+    ctx.fillStyle = '#3a1f10';
+    ctx.fillRect(left, top, wall, height);
+    ctx.fillRect(right - wall, top, wall, height);
+
+    // Seams between the plates, rushing past.
+    ctx.strokeStyle = 'rgba(255, 154, 61, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let y = top + (distance % 24); y < bottom; y += 24) {
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
+    }
+    for (let i = 1; i < 4; i++) {
+      const x = left + wall + (floor * i) / 4;
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, bottom);
+    }
+    ctx.stroke();
+
+    // A lit vent on some of the plates, moving down with them.
+    ctx.fillStyle = 'rgba(255, 225, 77, 0.35)';
+    for (let row = Math.floor(distance / 48); top + distance - row * 48 < bottom; row--) {
+      const y = top + distance - row * 48;
+      const plate = Math.abs(row * 7) % 4;
+      ctx.fillRect(left + wall + (floor * (plate + 0.5)) / 4 - 4, y + 8, 8, 2);
+    }
+
+    ctx.fillStyle = NEON.orange;
+    ctx.fillRect(left + wall - 1, top, 1, height);
+    ctx.fillRect(right - wall, top, 1, height);
   }
 
   private drawTunnel(ctx: CanvasRenderingContext2D, world: World): void {
