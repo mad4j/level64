@@ -45,7 +45,8 @@ const en = {
   'help.keys':
     'Keys: arrows/WASD move, Space/Z fire, X/Shift phasor, P pause, M mute, Backspace self-destruct.',
   'help.pad': 'Gamepad: stick move, A fire, B/X phasor, Start pause.',
-  'help.bonus': 'A phasor charge for each level you finish; an extra ship every 15000 points.',
+  'help.bonus':
+    'A phasor charge for each level you finish; an extra ship every 15000 points. Max 7 of each: any more become points.',
   'wizard.title': 'Wizard mode',
   'install.ios': 'On iPhone and iPad: Share, then “Add to Home Screen”.',
   'hud.level': 'LEVEL {n}',
@@ -63,6 +64,8 @@ const en = {
   'hud.hits': 'HITS {n}',
   'hud.percent': 'ACCURACY {n}%',
   'hud.extra': 'EXTRA SHIP!',
+  'hud.shipsFull': 'MAX SHIPS +{n}',
+  'hud.phasorsFull': 'MAX PHASOR +{n}',
   'hud.gem': 'GEM {n}/{total}',
   'hud.noPhasor': 'NO PHASOR',
   'hud.gameOver': 'GAME OVER',
@@ -122,7 +125,8 @@ const it: Record<MessageKey, string> = {
   'help.keys':
     'Tasti: frecce/WASD muovi, Spazio/Z spara, X/Shift phasor, P pausa, M muto, Backspace autodistruzione.',
   'help.pad': 'Gamepad: stick muovi, A spara, B/X phasor, Start pausa.',
-  'help.bonus': 'Una carica phasor per ogni livello finito; una nave extra ogni 15000 punti.',
+  'help.bonus':
+    'Una carica phasor per ogni livello finito; una nave extra ogni 15000 punti. Al massimo 7 di ciascuna: le altre diventano punti.',
   'wizard.title': 'Modo wizard',
   'install.ios': 'Su iPhone e iPad: Condividi, poi “Aggiungi a Home”.',
   'hud.level': 'LIVELLO {n}',
@@ -140,6 +144,8 @@ const it: Record<MessageKey, string> = {
   'hud.hits': 'A SEGNO {n}',
   'hud.percent': 'PRECISIONE {n}%',
   'hud.extra': 'NAVE EXTRA!',
+  'hud.shipsFull': 'NAVI AL MASSIMO +{n}',
+  'hud.phasorsFull': 'PHASOR AL MASSIMO +{n}',
   'hud.gem': 'GEMMA {n}/{total}',
   'hud.noPhasor': 'PHASOR ESAURITO',
   'hud.gameOver': 'GAME OVER',

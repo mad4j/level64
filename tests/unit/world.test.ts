@@ -98,9 +98,29 @@ describe('World', () => {
   it('awards an extra ship, but no phasor, every bonus threshold', () => {
     const world = playing();
     const { spareShips, phasors } = world.inventory;
-    expect(world.inventory.addScore(RULES.bonusEvery * 2)).toBe(2);
+    expect(world.inventory.addScore(RULES.bonusEvery * 2)).toEqual({ ships: 2, converted: 0 });
     expect(world.inventory.spareShips).toBe(spareShips + 2);
     expect(world.inventory.phasors).toBe(phasors);
+  });
+
+  it('turns a ship earned with a full fleet into points', () => {
+    const world = playing();
+    world.inventory.spareShips = RULES.maxSpareShips;
+    expect(world.inventory.addScore(RULES.bonusEvery)).toEqual({ ships: 0, converted: 1 });
+    expect(world.inventory.spareShips).toBe(RULES.maxSpareShips);
+    expect(world.inventory.score).toBe(RULES.bonusEvery + RULES.fullShipBonus);
+  });
+
+  it('turns a phasor charge earned with a full stock into points', () => {
+    const world = playing();
+    world.inventory.phasors = RULES.maxPhasors;
+    world.startLevel(2);
+    expect(world.inventory.phasors).toBe(RULES.maxPhasors);
+    expect(world.inventory.score).toBe(RULES.fullPhasorBonus);
+    expect(world.drainEvents()).toContainEqual({
+      type: 'phasorsFull',
+      points: RULES.fullPhasorBonus,
+    });
   });
 
   it('never lets the ship leave the playfield', () => {

@@ -204,6 +204,9 @@ export type GameEvent =
   | { type: 'noPhasor' }
   | { type: 'score'; x: number; y: number; value: number }
   | { type: 'extraShip' }
+  /** Points were given instead of a ship or a phasor charge. */
+  | { type: 'shipsFull'; points: number }
+  | { type: 'phasorsFull'; points: number }
   | { type: 'gem'; x: number; y: number; count: number }
   | { type: 'dive' }
   | { type: 'levelStart'; level: number; kind: LevelDef['kind'] }

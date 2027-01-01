@@ -56,10 +56,8 @@ export class Hud {
       drawGem(ctx, x, 12.5, 2.8, i < inventory.gems);
     }
     const icon = this.sprites.get('shipIcon', 0, PLAYER_COLORS);
-    // A full fleet is packed tighter, to stay clear of the gems.
-    const spacing = Math.min(8.5, 66 / (inventory.spareShips - 1));
     for (let i = 0; i < inventory.spareShips; i++) {
-      drawSprite(ctx, icon, WORLD_WIDTH - 8 - i * spacing, 12.5, scale);
+      drawSprite(ctx, icon, WORLD_WIDTH - 8 - i * 8.5, 12.5, scale);
     }
   }
 

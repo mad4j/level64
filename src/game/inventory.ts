@@ -8,20 +8,32 @@ export class Inventory {
   gems = 0;
   private nextBonus: number = RULES.bonusEvery;
 
-  /** Adds points and returns how many bonus ships were earned by doing so. */
-  addScore(points: number): number {
+  /**
+   * Adds points and returns how many bonus ships were earned by doing so. Those not fitting in a
+   * full fleet are `converted` into more points, which may in turn earn further ones.
+   */
+  addScore(points: number): { ships: number; converted: number } {
     this.score += points;
-    let earned = 0;
+    let ships = 0;
+    let converted = 0;
     while (this.score >= this.nextBonus) {
       this.nextBonus += RULES.bonusEvery;
-      this.spareShips = Math.min(RULES.maxSpareShips, this.spareShips + 1);
-      earned++;
+      if (this.spareShips < RULES.maxSpareShips) {
+        this.spareShips++;
+        ships++;
+      } else {
+        this.score += RULES.fullShipBonus;
+        converted++;
+      }
     }
-    return earned;
+    return { ships, converted };
   }
 
-  addPhasor(): void {
-    this.phasors = Math.min(RULES.maxPhasors, this.phasors + 1);
+  /** Returns false when there is no room for another charge. */
+  addPhasor(): boolean {
+    if (this.phasors >= RULES.maxPhasors) return false;
+    this.phasors++;
+    return true;
   }
 
   /** Spends a full set of gems. Returns false when some are still missing. */

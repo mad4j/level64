@@ -37,6 +37,8 @@ interface Beam {
 
 const MAX_PARTICLES = 450;
 const BEAM_SECONDS = 0.28;
+const REWARD_Y = WORLD_HEIGHT * 0.25;
+const REWARD_SPACING = 10;
 
 /** Cosmetic feedback driven by game events. Never affects the simulation. */
 export class Effects {
@@ -102,7 +104,13 @@ export class Effects {
         });
         break;
       case 'extraShip':
-        this.banner(this.t('hud.extra'), NEON.green);
+        this.reward(this.t('hud.extra'), NEON.green);
+        break;
+      case 'shipsFull':
+        this.reward(this.t('hud.shipsFull', { n: event.points }), NEON.yellow);
+        break;
+      case 'phasorsFull':
+        this.reward(this.t('hud.phasorsFull', { n: event.points }), NEON.yellow);
         break;
       case 'gem':
         this.burst(event.x, event.y, NEON.green, 14, 45);
@@ -182,11 +190,19 @@ export class Effects {
     }
   }
 
-  private banner(text: string, color: string): void {
+  /** Shown high up, clear of the level announcements, one line below the other. */
+  private reward(text: string, color: string): void {
+    this.popups = this.popups.filter((p) => p.text !== text);
+    let y = REWARD_Y;
+    while (this.popups.some((p) => Math.abs(p.y - y) < REWARD_SPACING)) y += REWARD_SPACING;
+    this.banner(text, color, y);
+  }
+
+  private banner(text: string, color: string, y = WORLD_HEIGHT * 0.62): void {
     this.popups = this.popups.filter((p) => p.text !== text);
     this.popups.push({
       x: WORLD_WIDTH / 2,
-      y: WORLD_HEIGHT * 0.62,
+      y,
       life: 1.4,
       maxLife: 1.4,
       text,
