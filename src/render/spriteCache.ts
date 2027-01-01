@@ -1,4 +1,5 @@
 import { expandRows, SPRITES, type SpriteId } from '../content/sprites';
+import { mix, soften } from './tone';
 
 /** Extra transparent border, in art pixels, that holds the neon glow. */
 const PADDING = 4;
@@ -9,15 +10,6 @@ export interface CachedSprite {
   readonly w: number;
   readonly h: number;
 }
-
-const mix = (hex: string, target: number, amount: number): string => {
-  const value = Number.parseInt(hex.slice(1), 16);
-  const channel = (shift: number): number => {
-    const c = (value >> shift) & 0xff;
-    return Math.round(c + (target - c) * amount);
-  };
-  return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
-};
 
 function createCanvas(width: number, height: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -30,10 +22,18 @@ function createCanvas(width: number, height: number): HTMLCanvasElement {
 export class SpriteCache {
   private readonly cache = new Map<string, CachedSprite>();
   private scale = 1;
+  private mono = false;
 
   setScale(scale: number): void {
     if (scale === this.scale) return;
     this.scale = scale;
+    this.cache.clear();
+  }
+
+  /** The white & grey mode inverts the screen: bright colours must be toned down. */
+  setMono(mono: boolean): void {
+    if (mono === this.mono) return;
+    this.mono = mono;
     this.cache.clear();
   }
 
@@ -62,11 +62,12 @@ export class SpriteCache {
 
     const sharp = createCanvas(w * s, h * s);
     const pen = sharp.getContext('2d')!;
+    const tone = (color: string): string => (this.mono ? soften(color) : color);
     const colors: Record<string, string> = {
-      '#': primary,
-      '+': secondary,
-      o: mix(primary, 255, 0.75),
-      '-': mix(primary, 0, 0.55),
+      '#': tone(primary),
+      '+': tone(secondary),
+      o: tone(mix(primary, 255, 0.75)),
+      '-': tone(mix(primary, 0, 0.55)),
     };
     rows.forEach((row, y) => {
       Array.from(row).forEach((char, x) => {
@@ -79,7 +80,7 @@ export class SpriteCache {
 
     const image = createCanvas(w * s, h * s);
     const ctx = image.getContext('2d')!;
-    ctx.shadowColor = flash ? '#ffffff' : primary;
+    ctx.shadowColor = flash ? '#ffffff' : tone(primary);
     ctx.shadowBlur = s * 3;
     ctx.drawImage(sharp, 0, 0);
     ctx.shadowBlur = 0;

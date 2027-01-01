@@ -50,6 +50,10 @@ export class Renderer {
     this.sprites.setScale(this.scale);
   }
 
+  setMono(mono: boolean): void {
+    this.sprites.setMono(mono);
+  }
+
   handle(event: GameEvent): void {
     this.effects.handle(event);
   }

@@ -117,10 +117,6 @@ export class App {
       if (this.screen === 'playing') this.togglePause();
       this.synth.suspend();
     });
-    // The browser can leave fullscreen on its own, e.g. with Escape.
-    document.addEventListener('fullscreenchange', () => {
-      if (this.screen === 'options') this.refresh();
-    });
     new ResizeObserver(() => {
       this.renderer.resize();
     }).observe(stage);
@@ -239,14 +235,6 @@ export class App {
     return {
       t: this.t,
       settings: this.settings,
-      fullscreen: document.fullscreenEnabled
-        ? {
-            active: document.fullscreenElement !== null,
-            toggle: () => {
-              this.toggleFullscreen();
-            },
-          }
-        : null,
       pwa: this.pwa,
       scores: () => this.scores.list(),
       reached: () => this.scores.reached(),
@@ -291,11 +279,7 @@ export class App {
     Object.assign(this.settings, settings);
     saveSettings(this.store, this.settings);
     this.applySettings();
-    if (this.screen !== 'playing') this.refresh();
-  }
-
-  /** Redraws the current menu, keeping the focus where it was. */
-  private refresh(): void {
+    if (this.screen === 'playing') return;
     const index = Array.from(this.overlay.querySelectorAll('button, input')).indexOf(
       document.activeElement!,
     );
@@ -303,18 +287,11 @@ export class App {
     this.overlay.querySelectorAll<HTMLElement>('button, input')[index]?.focus();
   }
 
-  private toggleFullscreen(): void {
-    const request = document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    // Refused without a user gesture (gamepad): the option simply stays as it was.
-    request.catch(() => undefined);
-  }
-
   private applySettings(): void {
     const { volume, sound, music, crt, mono, language } = this.settings;
     this.synth.configure({ volume, sound, music });
     this.root.classList.toggle('crt', crt);
+    this.renderer.setMono(mono);
     document.documentElement.classList.toggle('mono', mono);
     query('meta[name="theme-color"]').setAttribute('content', mono ? '#ffffff' : '#0b0221');
     document.documentElement.lang = language;

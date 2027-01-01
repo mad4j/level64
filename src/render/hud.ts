@@ -48,7 +48,7 @@ export class Hud {
     ctx.fillText(`HI ${pad(Math.max(hiScore, inventory.score), 6)}`, CENTER, 2);
     ctx.textAlign = 'right';
     ctx.fillStyle = NEON.cyan;
-    ctx.fillText(`L${pad(level, 2)}`, WORLD_WIDTH - 4, 2);
+    ctx.fillText(world.bonus ? 'BONUS' : `L${pad(level, 2)}`, WORLD_WIDTH - 4, 2);
 
     for (let i = 0; i < inventory.phasors; i++) this.drawBolt(ctx, 5 + i * 5.5, 9.5);
     const icon = this.sprites.get('shipIcon', 0, PLAYER_COLORS);
@@ -116,19 +116,26 @@ export class Hud {
     const def = world.def;
 
     if (phase === 'intro' && phaseTime < TIMING.intro - 0.2) {
-      line(this.t('hud.level', { n: level }), 148, 10, NEON.yellow);
+      line(
+        world.bonus ? this.t('hud.bonus') : this.t('hud.level', { n: level }),
+        148,
+        10,
+        NEON.yellow,
+      );
       if (def.kind === 'warp') {
         line(this.t('hud.warp'), 164, 8, NEON.cyan);
         line(this.t('hud.warpHint'), 178, 5, NEON.white);
       } else {
         line(SPECIES[def.species].name, 164, 7, NEON.magenta);
         if (def.kind === 'survival') line(this.t('hud.survive'), 178, 6, NEON.green);
+        if (world.bonus) line(this.t('hud.bonusHint'), 178, 6, NEON.green);
         if (def.kind === 'boss') line(this.t('hud.boss'), 178, 6, NEON.red);
       }
       if (level === 1 && this.touch) line(this.t('hud.drag'), 206, 5, NEON.cyan);
     } else if (phase === 'clear') {
       const { shots, hits } = world.levelStats;
-      line(this.t(def.kind === 'warp' ? 'hud.warpClear' : 'hud.clear'), 110, 8, NEON.green);
+      const title = world.bonus ? 'hud.bonusClear' : 'hud.clear';
+      line(this.t(def.kind === 'warp' ? 'hud.warpClear' : title), 110, 8, NEON.green);
       if (def.kind !== 'warp') {
         const percent = shots === 0 ? 0 : Math.round((hits / shots) * 100);
         line(this.t('hud.shots', { n: shots }), 130, 6, NEON.white);
@@ -136,7 +143,7 @@ export class Hud {
         line(this.t('hud.percent', { n: percent }), 154, 6, NEON.yellow);
       }
     } else if (phase === 'dying') {
-      line(this.t('hud.gameOver'), 128, 12, NEON.red);
+      line(this.t(world.bonus ? 'hud.bonusOver' : 'hud.gameOver'), 128, 12, NEON.red);
     }
   }
 }

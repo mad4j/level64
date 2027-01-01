@@ -216,10 +216,6 @@ body {
   padding-right: 6px;
 }
 
-.logo-digits {
-  font-size: 1.25em;
-}
-
 .tagline {
   font-size: 9px;
   color: var(--cyan);
@@ -405,6 +401,24 @@ input[type='range'] {
   font-size: 7px;
   line-height: 1.8;
   opacity: 0.65;
+}
+
+/* A solid backing keeps the link readable over the neon grid. */
+.repo {
+  font-size: 7px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  color: var(--cyan);
+  background: rgb(5 1 26 / 85%);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.repo:hover,
+.repo:focus-visible {
+  outline: none;
+  background: var(--cyan);
+  color: var(--bg);
 }
 
 /* The hint is an instruction, so it gets a solid backing over the neon grid. */

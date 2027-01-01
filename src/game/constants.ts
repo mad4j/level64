@@ -42,6 +42,8 @@ export const RULES = {
   bonusEvery: 7500,
   maxSpareShips: 9,
   maxPhasors: 9,
+  /** Extra points for wiping out a bonus level. */
+  tributeClearBonus: 5000,
 } as const;
 
 export const TIMING = {
