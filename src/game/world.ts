@@ -1,14 +1,32 @@
 import { clamp, distanceSquared, overlaps } from '../engine/math';
 import { Rng } from '../engine/rng';
 import { aimedShot, canShoot, planAttack } from './attacks';
-import { FIELD, GEM, PLAYER, RULES, TIMING, TOTAL_LEVELS, WEAPONS, WORLD_WIDTH } from './constants';
+import {
+  FIELD,
+  GEM,
+  OBSTACLE,
+  PLAYER,
+  RULES,
+  TIMING,
+  TOTAL_LEVELS,
+  WEAPONS,
+  WORLD_WIDTH,
+} from './constants';
 import { createEnemy } from './enemies';
 import { formationSlots } from './formations';
 import { Inventory } from './inventory';
 import { difficulty, levelDef, TRIBUTES, type Difficulty } from './levels';
 import { initMovement, moveEnemy, placeFalling, type MovementContext } from './movement';
-import { SPECIES } from './species';
-import type { Enemy, GameEvent, InputFrame, LevelDef, PlayerState, Projectile } from './types';
+import { NEON, SPECIES } from './species';
+import type {
+  Enemy,
+  GameEvent,
+  InputFrame,
+  LevelDef,
+  Obstacle,
+  PlayerState,
+  Projectile,
+} from './types';
 import { generateWarp, hitsWall, warpCenterAt, type WarpTrack } from './warp';
 
 export type Phase = 'intro' | 'playing' | 'clear' | 'dying' | 'over' | 'victory';
@@ -40,6 +58,8 @@ interface Burst {
 
 const ENTRY_SECONDS = 1.35;
 const MAX_MINIONS = 4;
+/** Crawlers only break off and roll while at least this far above the ship. */
+const ROLL_CLEARANCE = 60;
 const emptyStats = (): ShotStats => ({ shots: 0, hits: 0, phasors: 0 });
 
 /** The whole game simulation. It has no knowledge of rendering, sound or the DOM. */
@@ -53,6 +73,7 @@ export class World {
   survivalLeft = 0;
   warp: { readonly track: WarpTrack; distance: number } | null = null;
   enemies: Enemy[] = [];
+  obstacles: Obstacle[] = [];
   playerShots: Projectile[] = [];
   enemyShots: Projectile[] = [];
   shrapnel: Projectile[] = [];
@@ -132,6 +153,7 @@ export class World {
     this.survivalLeft = 0;
     this.warp = null;
     this.enemies = [];
+    this.obstacles = [];
     this.playerShots = [];
     this.enemyShots = [];
     this.shrapnel = [];
@@ -154,6 +176,7 @@ export class World {
     switch (def.kind) {
       case 'formation':
         this.spawnFormation(def);
+        this.scatterObstacles(def.obstacles ?? 0);
         break;
       case 'survival':
         this.spawnSwarm(def);
@@ -256,6 +279,16 @@ export class World {
       enemy.x = entry.x;
       enemy.y = entry.y;
     });
+  }
+
+  private scatterObstacles(count: number): void {
+    const cells = new Set<number>();
+    while (cells.size < count) cells.add(this.rng.int(0, OBSTACLE.columns * OBSTACLE.rows - 1));
+    this.obstacles = [...cells].map((cell) => ({
+      x: OBSTACLE.left + (cell % OBSTACLE.columns) * OBSTACLE.gap,
+      y: OBSTACLE.top + Math.floor(cell / OBSTACLE.columns) * OBSTACLE.gap,
+      hp: OBSTACLE.hp,
+    }));
   }
 
   private spawnSwarm(def: Extract<LevelDef, { kind: 'survival' }>): void {
@@ -400,9 +433,12 @@ export class World {
       this.diveCooldown <= 0 &&
       this.enemies.filter((e) => e.mode === 'attacking').length < this.rules.maxDivers
     ) {
-      const candidates = this.enemies.filter(
-        (e) => SPECIES[e.species].movement === 'dive' && e.mode === 'formation',
-      );
+      const candidates = this.enemies.filter((e) => {
+        if (e.mode !== 'formation') return false;
+        const { movement } = SPECIES[e.species];
+        if (movement === 'dive') return true;
+        return movement === 'crawl' && e.visible && e.y < this.player.y - ROLL_CLEARANCE;
+      });
       if (candidates.length > 0) diver = this.rng.pick(candidates);
     }
 
@@ -540,7 +576,7 @@ export class World {
       const target = this.enemies.find(
         (e) => e.visible && overlaps(shot.x, shot.y, 1, 3, e.x, e.y, e.halfW, e.halfH),
       );
-      if (!target) return true;
+      if (!target) return !this.hitObstacle(shot);
       this.levelStats.hits++;
       this.totalStats.hits++;
       this.damage(target, 1);
@@ -570,6 +606,22 @@ export class World {
       if (SPECIES[rammed.species].movement !== 'boss') this.damage(rammed, rammed.hp);
       this.killPlayer();
     }
+  }
+
+  /** Damages the mushroom in the way of a shot, if there is one. */
+  private hitObstacle(shot: Projectile): boolean {
+    const obstacle = this.obstacles.find((o) =>
+      overlaps(shot.x, shot.y, 1, 3, o.x, o.y, OBSTACLE.halfW, OBSTACLE.halfH),
+    );
+    if (!obstacle) return false;
+    obstacle.hp--;
+    if (obstacle.hp > 0) {
+      this.emit({ type: 'hit', x: obstacle.x, y: obstacle.y });
+    } else {
+      this.obstacles = this.obstacles.filter((o) => o !== obstacle);
+      this.emit({ type: 'explode', x: obstacle.x, y: obstacle.y, color: NEON.green, big: false });
+    }
+    return true;
   }
 
   private damage(enemy: Enemy, amount: number): void {
