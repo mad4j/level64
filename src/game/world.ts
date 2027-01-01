@@ -115,6 +115,7 @@ export class World {
   private minionTimer = 0;
   private turretTimer = 0;
   private approachTimer = 0;
+  private replaceTimer = 0;
   private generationTimer = 0;
   private volley = 0;
 
@@ -355,6 +356,7 @@ export class World {
     this.survivalLeft = def.seconds;
     this.turretTimer = 0.5;
     this.approachTimer = 2;
+    this.replaceTimer = TRENCH.replaceAfter;
     this.player.x = PLAYER.spawnX;
     this.player.y = TRENCH.lowest;
     // Three pursuers close in from behind.
@@ -420,7 +422,9 @@ export class World {
 
   private firePhasor(): void {
     const p = this.player;
-    const targets = this.enemies.filter((e) => e.visible && e.y > FIELD.top && this.inField(e.x));
+    const targets = this.enemies.filter(
+      (e) => e.visible && e.y > FIELD.top && e.y < FIELD.bottom && this.inField(e.x),
+    );
     if (this.inventory.phasors <= 0) {
       this.emit({ type: 'noPhasor' });
       return;
@@ -633,9 +637,29 @@ export class World {
       }
     }
     // Turrets left behind are gone for good.
-    this.enemies = this.enemies.filter((e) => e.y < FIELD.bottom + e.halfH);
+    this.enemies = this.enemies.filter(
+      (e) => e.species !== 'turrets' || e.y < FIELD.bottom + e.halfH,
+    );
+    this.replacePursuers(dt);
     this.sendPursuer(dt);
     this.fireTrench(dt);
+  }
+
+  /** Destroyed pursuers are replaced one at a time, by a ship coming up from below. */
+  private replacePursuers(dt: number): void {
+    const taken = this.enemies.filter((e) => e.species === 'interceptors').map((e) => e.index);
+    const missing = [0, 1, 2].find((i) => !taken.includes(i));
+    if (missing === undefined) {
+      this.replaceTimer = TRENCH.replaceAfter;
+      return;
+    }
+    this.replaceTimer -= dt;
+    if (this.replaceTimer > 0) return;
+    this.replaceTimer = TRENCH.replaceAfter;
+    const x = WORLD_WIDTH / 2 + (missing - 1) * TRENCH.spread;
+    const pursuer = this.spawn('interceptors', x, FIELD.bottom + 20, missing);
+    pursuer.mode = 'returning';
+    pursuer.timer = TRENCH.pursuerReload;
   }
 
   /** Now and then one pursuer leaves the formation and tries to close in on the ship. */

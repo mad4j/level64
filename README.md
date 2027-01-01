@@ -21,7 +21,8 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   torrette che sparano dai lati; in fondo bisogna distruggere il reattore. Gli intercettori volano
   in formazione, quello centrale leggermente più avanti, e restano nel terzo inferiore dello
   schermo; ogni tanto uno tenta di avvicinarsi e poi torna al suo posto. I colpi dell'astronave
-  vanno solo in avanti: gli intercettori si eliminano con il phasor.
+  vanno solo in avanti: gli intercettori si eliminano con il phasor, ma chi viene abbattuto è
+  rimpiazzato poco dopo.
 - _Game of Life_: i nemici sono le cellule di una colonia che ogni 0,6 secondi passa alla
   generazione successiva secondo le regole di Conway (alianti, lampeggiatori, una pulsar e forme
   stabili). Si vince quando non resta nessuna cellula viva.

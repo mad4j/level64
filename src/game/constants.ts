@@ -73,6 +73,8 @@ export const TRENCH = {
   approachSpeed: 65,
   /** How far short of the ship an attempt stops. */
   approachGap: 14,
+  /** Seconds before a destroyed pursuer is replaced. */
+  replaceAfter: 1.5,
   turretEvery: 1.1,
   /** No new turrets in the last seconds of the run. */
   clearRun: 3,
