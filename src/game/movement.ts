@@ -1,0 +1,286 @@
+import { clamp } from '../engine/math';
+import type { Rng } from '../engine/rng';
+import { FIELD, WORLD_WIDTH } from './constants';
+import type { Enemy, MovementId } from './types';
+
+export interface MovementContext {
+  dt: number;
+  /** Round speed multiplier. */
+  speed: number;
+  player: { x: number; y: number; alive: boolean };
+  rng: Rng;
+  /** Returns true if this enemy is allowed to start a dive right now. */
+  tryDive: (enemy: Enemy) => boolean;
+}
+
+const CENTER = WORLD_WIDTH / 2;
+const LOWEST_ROAM = 170;
+
+const ramp = (age: number): number => Math.min(1, age);
+const minX = (e: Enemy): number => FIELD.left + e.halfW;
+const maxX = (e: Enemy): number => FIELD.right - e.halfW;
+
+function bounceX(e: Enemy): void {
+  if (e.x < minX(e)) {
+    e.x = minX(e);
+    e.vx = Math.abs(e.vx);
+  } else if (e.x > maxX(e)) {
+    e.x = maxX(e);
+    e.vx = -Math.abs(e.vx);
+  }
+}
+
+function wrapX(e: Enemy): void {
+  const left = FIELD.left - e.halfW;
+  const right = FIELD.right + e.halfW;
+  if (e.x > right) e.x = left;
+  else if (e.x < left) e.x = right;
+}
+
+const rowDirection = (e: Enemy): 1 | -1 => (Math.round(e.homeY / 20) % 2 === 0 ? 1 : -1);
+
+/** One-off setup of velocities and timers when an enemy is spawned. */
+export function initMovement(e: Enemy, movement: MovementId, rng: Rng, diagonal = false): void {
+  switch (movement) {
+    case 'flutter':
+      e.vx = rng.sign() * rng.range(12, 26);
+      e.timer = rng.range(0.3, 1.4);
+      break;
+    case 'bounce':
+      e.vx = rng.sign() * 30;
+      e.vy = rng.sign() * 9;
+      break;
+    case 'zigzag':
+      e.vx = rowDirection(e) * 30;
+      e.vy = 5;
+      break;
+    case 'drift':
+      e.vx = rng.sign() * rng.range(5, 12);
+      break;
+    case 'swarm':
+      e.timer = rng.range(0, 0.8);
+      break;
+    case 'blink':
+      e.timer = (e.index % 5) * 0.55;
+      break;
+    case 'fall':
+      e.vy = rng.range(34, 62);
+      e.vx = diagonal ? rng.range(-30, 30) : 0;
+      break;
+    default:
+      break;
+  }
+}
+
+/** Respawns a falling enemy somewhere above the field. */
+export function placeFalling(e: Enemy, rng: Rng, spread: number): void {
+  e.x = rng.range(FIELD.left + e.halfW, FIELD.right - e.halfW);
+  e.y = FIELD.top - e.halfH - rng.range(0, spread);
+}
+
+type Mover = (e: Enemy, ctx: MovementContext) => void;
+
+const MOVERS: Record<MovementId, Mover> = {
+  flutter(e, { dt, speed, rng }) {
+    e.x += e.vx * speed * dt;
+    bounceX(e);
+    e.timer -= dt;
+    if (e.timer <= 0) {
+      if (rng.chance(0.45)) e.vx = -e.vx;
+      e.vy = rng.int(-1, 2) * 8;
+      e.timer = rng.range(0.4, 1.5);
+    }
+    const targetY = e.homeY + e.vy;
+    e.y += clamp(targetY - e.y, -36 * dt, 36 * dt);
+  },
+
+  wrap(e, { dt, speed }) {
+    e.x += rowDirection(e) * 24 * speed * dt;
+    wrapX(e);
+  },
+
+  columns(e, { dt, speed }) {
+    const column = Math.round(e.homeX / 28);
+    e.y += (column % 2 === 0 ? 1 : -1) * 19 * speed * dt;
+    const top = FIELD.top + 9;
+    if (e.y > LOWEST_ROAM) e.y = top;
+    else if (e.y < top) e.y = LOWEST_ROAM;
+  },
+
+  bounce(e, { dt, speed }) {
+    e.x += e.vx * speed * dt;
+    e.y += e.vy * speed * dt;
+    bounceX(e);
+    const top = Math.max(FIELD.top + e.halfH, e.homeY - 22);
+    const bottom = e.homeY + 22;
+    if (e.y < top) {
+      e.y = top;
+      e.vy = Math.abs(e.vy);
+    } else if (e.y > bottom) {
+      e.y = bottom;
+      e.vy = -Math.abs(e.vy);
+    }
+  },
+
+  wobble(e, { speed }) {
+    const t = e.age * speed;
+    e.x = e.homeX + Math.sin(t * 1.3 + e.index) * 10 * ramp(e.age);
+    e.y = e.homeY + Math.sin(t * 1.9 + e.index * 2) * 6 * ramp(e.age);
+  },
+
+  pump(e, { dt, speed }) {
+    const surge = Math.max(0, Math.sin(e.age * 1.2 + e.index * 0.4));
+    e.x += rowDirection(e) * (9 + 34 * surge) * speed * dt;
+    wrapX(e);
+    e.y = e.homeY + Math.max(0, Math.sin(e.age * 2.2 * speed + e.index * 0.9)) * 30 * ramp(e.age);
+  },
+
+  march(e, { speed }) {
+    const t = e.age * speed;
+    const phase = (t / 5) % 1;
+    const triangle = phase < 0.25 ? phase * 4 : phase < 0.75 ? 2 - phase * 4 : phase * 4 - 4;
+    // Step down nine times, then climb back up.
+    const step = Math.floor(t / 2.5) % 18;
+    e.x = clamp(e.homeX + triangle * 14, minX(e), maxX(e));
+    e.y = e.homeY + (step <= 9 ? step : 18 - step) * 7;
+  },
+
+  lissajous(e, { speed }) {
+    const t = e.age * speed;
+    const amplitude = ramp(e.age);
+    e.x = clamp(e.homeX + Math.sin(t * 0.9 + e.index * 0.6) * 22 * amplitude, minX(e), maxX(e));
+    e.y = e.homeY + Math.sin(t * 1.8 + e.index * 0.6) * 13 * amplitude;
+  },
+
+  swarm(e, { dt, speed, rng }) {
+    e.timer -= dt;
+    if (e.timer <= 0) {
+      const tx = rng.range(minX(e), maxX(e));
+      const ty = rng.range(FIELD.top + 10, 150);
+      const length = Math.hypot(tx - e.x, ty - e.y) || 1;
+      const pace = rng.range(20, 46);
+      e.vx = ((tx - e.x) / length) * pace;
+      e.vy = ((ty - e.y) / length) * pace;
+      e.timer = rng.range(0.5, 1.6);
+    }
+    e.x += e.vx * speed * dt;
+    e.y = clamp(e.y + e.vy * speed * dt, FIELD.top + e.halfH, LOWEST_ROAM);
+    bounceX(e);
+  },
+
+  orbit(e, { speed }) {
+    const cx = CENTER;
+    const cy = FIELD.top + 60;
+    const dx = e.homeX - cx;
+    const dy = e.homeY - cy;
+    const outer = Math.abs(dx / 74) ** 2 + Math.abs(dy / 40) ** 2 > 0.5;
+    const rx = outer ? 74 : 36;
+    const ry = outer ? 40 : 20;
+    const angle = Math.atan2(dy / ry, dx / rx) + e.age * speed * (outer ? 0.55 : -0.9);
+    const drift = Math.sin(e.age * 0.45) * 14 * ramp(e.age);
+    e.x = clamp(cx + Math.cos(angle) * rx + drift, minX(e), maxX(e));
+    e.y = cy + Math.sin(angle) * ry + Math.sin(e.age * 0.3) * 24 * ramp(e.age);
+  },
+
+  blink(e, { dt, rng }) {
+    e.timer -= dt;
+    if (e.timer > 0) return;
+    if (e.visible) {
+      e.visible = false;
+      e.timer = rng.range(0.5, 0.9);
+    } else {
+      e.visible = true;
+      e.x = rng.range(minX(e), maxX(e));
+      e.y = rng.range(FIELD.top + 10, 150);
+      e.timer = rng.range(1.6, 2.8);
+    }
+  },
+
+  zigzag(e, { dt, speed }) {
+    e.x += e.vx * speed * dt;
+    e.y += e.vy * speed * dt;
+    bounceX(e);
+    if (e.y > 200) e.y = FIELD.top + e.halfH;
+  },
+
+  drift(e, { dt, speed }) {
+    e.x += e.vx * speed * dt;
+    bounceX(e);
+    const cycle = (e.age * 4 * speed) % 180;
+    const sink = cycle < 90 ? cycle : 180 - cycle;
+    e.y = e.homeY + sink + Math.sin(e.age * 2 + e.index) * 3 * ramp(e.age);
+  },
+
+  pendulum(e, { speed }) {
+    const drop = Math.max(0, Math.sin(e.age * 0.9 * speed + e.index * 1.7)) ** 3;
+    e.x = clamp(e.homeX + Math.sin(e.age * 1.4 + e.index) * 6 * ramp(e.age), minX(e), maxX(e));
+    e.y = e.homeY + drop * 95 * ramp(e.age / 2);
+  },
+
+  hunter(e, { dt, speed, player }) {
+    const target = clamp(player.x + Math.sin(e.index * 2.4 + e.age * 0.4) * 62, minX(e), maxX(e));
+    e.vx = clamp(e.vx + Math.sign(target - e.x) * 45 * dt, -34 * speed, 34 * speed);
+    e.x += e.vx * dt;
+    bounceX(e);
+    const sink = Math.sin(e.age * 0.35) * 18 * ramp(e.age);
+    e.y = e.homeY + sink + Math.sin(e.age * 2 + e.index) * 5 * ramp(e.age);
+  },
+
+  snake(e, { speed }) {
+    const u = e.age * speed - e.index * 0.17;
+    e.visible = u > 0;
+    const travel = Math.max(0, u);
+    e.x = CENTER + Math.sin(travel * 1.15) * 82;
+    e.y = FIELD.top + 10 + ((travel * 8.5) % 185);
+  },
+
+  fall(e, { dt, speed, rng }) {
+    e.x += e.vx * speed * dt;
+    e.y += e.vy * speed * dt;
+    wrapX(e);
+    if (e.y > FIELD.bottom + e.halfH) placeFalling(e, rng, 30);
+  },
+
+  dive(e, { dt, speed, player, tryDive }) {
+    const sway = Math.sin(e.age * 0.9) * 10 * ramp(e.age);
+    if (e.mode === 'formation') {
+      e.x = e.homeX + sway;
+      e.y = e.homeY;
+      if (player.alive && tryDive(e)) {
+        e.mode = 'attacking';
+        e.vx = clamp((player.x - e.x) * 0.5, -40, 40);
+        e.vy = 56;
+      }
+    } else if (e.mode === 'attacking') {
+      e.vx = clamp(e.vx + Math.sign(player.x - e.x) * 70 * dt, -55, 55);
+      e.x += e.vx * speed * dt;
+      e.y += e.vy * speed * dt;
+      bounceX(e);
+      if (e.y > FIELD.bottom + e.halfH) {
+        e.y = FIELD.top - e.halfH;
+        e.mode = 'returning';
+      }
+    } else {
+      const dx = e.homeX + sway - e.x;
+      const dy = e.homeY - e.y;
+      const distance = Math.hypot(dx, dy);
+      const step = 62 * speed * dt;
+      if (distance <= step) {
+        e.mode = 'formation';
+      } else {
+        e.x += (dx / distance) * step;
+        e.y += (dy / distance) * step;
+      }
+    }
+  },
+
+  boss(e, { speed }) {
+    const t = e.age * speed;
+    e.x = CENTER + Math.sin(t * 0.55) * 66 * ramp(e.age);
+    e.y = e.homeY + Math.sin(t * 1.25) * 9 * ramp(e.age);
+  },
+};
+
+export function moveEnemy(e: Enemy, movement: MovementId, ctx: MovementContext): void {
+  MOVERS[movement](e, ctx);
+}

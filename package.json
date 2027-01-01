@@ -1,0 +1,53 @@
+{
+  "name": "level64",
+  "version": "1.0.0",
+  "description": "LEVEL 64 — an 80s arcade shoot 'em up PWA, a tribute to the DOS classic Round 42.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Daniele Olmisani (https://github.com/mad4j)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mad4j/level64.git"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.33",
+    "glob@>=9.0.0 <15.0.14": "^15.0.21"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "icons": "node scripts/generate-icons.mjs",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.3.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^6.0.1"
+  }
+}

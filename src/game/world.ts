@@ -1,0 +1,622 @@
+import { clamp, distanceSquared, overlaps } from '../engine/math';
+import { Rng } from '../engine/rng';
+import { aimedShot, canShoot, planAttack } from './attacks';
+import { FIELD, PLAYER, TIMING, TOTAL_ROUNDS, WEAPONS, WORLD_WIDTH } from './constants';
+import { createEnemy } from './enemies';
+import { formationSlots } from './formations';
+import { Inventory } from './inventory';
+import { initMovement, moveEnemy, placeFalling, type MovementContext } from './movement';
+import { difficulty, roundDef, type Difficulty } from './rounds';
+import { SPECIES } from './species';
+import type { Enemy, GameEvent, InputFrame, PlayerState, Projectile, RoundDef } from './types';
+import { generateWarp, hitsWall, warpCenterAt, type WarpTrack } from './warp';
+
+export type Phase = 'intro' | 'playing' | 'clear' | 'dying' | 'over' | 'victory';
+
+export interface ShotStats {
+  shots: number;
+  hits: number;
+  phasors: number;
+}
+
+export interface WorldOptions {
+  seed?: number;
+  /** The ship cannot be destroyed (used by automated tests). */
+  invulnerable?: boolean;
+}
+
+interface Entry {
+  x: number;
+  y: number;
+  delay: number;
+}
+
+interface Burst {
+  enemyId: number;
+  remaining: number;
+  timer: number;
+  aimed: boolean;
+}
+
+const ENTRY_SECONDS = 1.35;
+const MAX_MINIONS = 4;
+const emptyStats = (): ShotStats => ({ shots: 0, hits: 0, phasors: 0 });
+
+/** The whole game simulation. It has no knowledge of rendering, sound or the DOM. */
+export class World {
+  phase: Phase = 'over';
+  round = 1;
+  /** Seconds spent in the current phase. */
+  phaseTime = 0;
+  /** Seconds of hit-stop left after a phasor shot. */
+  freeze = 0;
+  survivalLeft = 0;
+  warp: { readonly track: WarpTrack; distance: number } | null = null;
+  enemies: Enemy[] = [];
+  playerShots: Projectile[] = [];
+  enemyShots: Projectile[] = [];
+  shrapnel: Projectile[] = [];
+  inventory = new Inventory();
+  roundStats = emptyStats();
+  totalStats = emptyStats();
+  readonly player: PlayerState = {
+    x: PLAYER.spawnX,
+    y: PLAYER.spawnY,
+    alive: false,
+    regen: 0,
+    invulnerable: 0,
+  };
+
+  private readonly rng: Rng;
+  private readonly invulnerableMode: boolean;
+  private events: GameEvent[] = [];
+  private rules: Difficulty = difficulty(1);
+  private entries = new Map<number, Entry>();
+  private bursts: Burst[] = [];
+  private nextId = 1;
+  private firstRound = 1;
+  private fireTimer = 0;
+  private fireCooldown = 0;
+  private diveCooldown = 0;
+  private minionTimer = 0;
+  private volley = 0;
+
+  constructor(options: WorldOptions = {}) {
+    this.rng = new Rng(options.seed);
+    this.invulnerableMode = options.invulnerable ?? false;
+  }
+
+  get def(): RoundDef {
+    return roundDef(this.round);
+  }
+
+  newGame(startRound = 1): void {
+    this.inventory = new Inventory();
+    this.totalStats = emptyStats();
+    this.firstRound = startRound;
+    this.events = [];
+    this.player.x = PLAYER.spawnX;
+    this.player.y = PLAYER.spawnY;
+    this.startRound(startRound);
+  }
+
+  startRound(round: number): void {
+    const def = roundDef(round);
+    this.round = round;
+    this.rules = difficulty(round);
+    this.phase = 'intro';
+    this.phaseTime = 0;
+    this.freeze = 0;
+    this.survivalLeft = 0;
+    this.warp = null;
+    this.enemies = [];
+    this.playerShots = [];
+    this.enemyShots = [];
+    this.shrapnel = [];
+    this.bursts = [];
+    this.entries.clear();
+    this.fireTimer = 1;
+    this.fireCooldown = 0;
+    this.diveCooldown = 1.5;
+    this.minionTimer = 5;
+    this.volley = 0;
+    this.roundStats = emptyStats();
+    this.player.alive = true;
+    this.player.regen = 0;
+    this.player.invulnerable = 0;
+    if (round !== this.firstRound) this.inventory.addPhasor();
+
+    switch (def.kind) {
+      case 'formation':
+        this.spawnFormation(def);
+        break;
+      case 'survival':
+        this.spawnSwarm(def);
+        break;
+      case 'warp':
+        this.warp = { track: generateWarp(def.level, this.rng), distance: 0 };
+        this.player.x = warpCenterAt(this.warp.track, 0);
+        this.player.y = PLAYER.warpY;
+        break;
+      case 'boss': {
+        const boss = this.spawn(def.species, WORLD_WIDTH / 2, FIELD.top + 40, 0);
+        this.entries.set(boss.id, { x: boss.x, y: -20, delay: 0.2 });
+        boss.y = -20;
+        break;
+      }
+    }
+    this.emit({ type: 'roundStart', round, kind: def.kind });
+  }
+
+  /** Returns and clears everything that happened since the last call. */
+  drainEvents(): GameEvent[] {
+    const events = this.events;
+    this.events = [];
+    return events;
+  }
+
+  update(dt: number, input: InputFrame): void {
+    if (this.phase === 'over' || this.phase === 'victory') return;
+    if (this.freeze > 0) {
+      this.freeze -= dt;
+      return;
+    }
+    this.phaseTime += dt;
+    this.updatePlayer(dt, input);
+    this.updateProjectiles(dt);
+
+    switch (this.phase) {
+      case 'intro':
+        this.updateIntro();
+        break;
+      case 'playing':
+        this.updatePlaying(dt);
+        break;
+      case 'clear':
+        this.updateEnemies(dt);
+        if (this.phaseTime >= TIMING.clear) this.advance();
+        return;
+      case 'dying':
+        this.updateEnemies(dt);
+        if (this.phaseTime >= TIMING.gameOverDelay) {
+          this.phase = 'over';
+          this.emit({ type: 'gameOver' });
+        }
+        return;
+    }
+
+    this.resolveCollisions();
+    this.checkRoundClear();
+  }
+
+  private emit(event: GameEvent): void {
+    this.events.push(event);
+  }
+
+  private spawn(species: Enemy['species'], x: number, y: number, index: number): Enemy {
+    const enemy = createEnemy(this.nextId++, species, x, y, index);
+    initMovement(enemy, SPECIES[species].movement, this.rng);
+    this.enemies.push(enemy);
+    return enemy;
+  }
+
+  private spawnFormation(def: Extract<RoundDef, { kind: 'formation' }>): void {
+    const slots = formationSlots(def.formation, def.count, this.rng);
+    const palettes = SPECIES[def.species].palettes.length;
+    const byRow = def.formation === 'grid' || def.formation === 'lines';
+    slots.forEach((slot, i) => {
+      const enemy = this.spawn(def.species, slot.x, slot.y, i);
+      if (byRow) enemy.palette = Math.round(slot.y / 18) % palettes;
+      if (def.formation === 'chain') {
+        // Chains crawl in by themselves along their path.
+        enemy.visible = false;
+        return;
+      }
+      const side = i % 2 === 0 ? -1 : 1;
+      const entry = {
+        x: WORLD_WIDTH / 2 + side * (WORLD_WIDTH / 2 + 20),
+        y: 40 + (i % 5) * 30,
+        delay: (i / def.count) * (TIMING.intro - ENTRY_SECONDS),
+      };
+      this.entries.set(enemy.id, entry);
+      enemy.x = entry.x;
+      enemy.y = entry.y;
+    });
+  }
+
+  private spawnSwarm(def: Extract<RoundDef, { kind: 'survival' }>): void {
+    this.survivalLeft = def.seconds;
+    for (let i = 0; i < def.population; i++) {
+      const enemy = this.spawn(def.species, WORLD_WIDTH / 2, 0, i);
+      initMovement(enemy, 'fall', this.rng, def.diagonal);
+      placeFalling(enemy, this.rng, FIELD.bottom - FIELD.top);
+    }
+  }
+
+  private updatePlayer(dt: number, input: InputFrame): void {
+    const p = this.player;
+    if (!p.alive) return;
+
+    if (p.regen > 0) {
+      p.regen = Math.max(0, p.regen - dt);
+      if (p.regen === 0) p.invulnerable = PLAYER.invulnerableSeconds;
+    } else if (p.invulnerable > 0) {
+      p.invulnerable = Math.max(0, p.invulnerable - dt);
+    }
+
+    const step = PLAYER.speed * dt;
+    const halfW = PLAYER.width / 2;
+    const halfH = PLAYER.height / 2;
+    const dx = clamp(input.moveX, -1, 1) * step + input.dragX;
+    p.x = clamp(p.x + dx, FIELD.left + halfW, FIELD.right - halfW);
+    // While reassembling, and inside a warp tunnel, the ship only moves sideways.
+    if (p.regen === 0 && !this.warp) {
+      const dy = clamp(input.moveY, -1, 1) * step + input.dragY;
+      p.y = clamp(p.y + dy, FIELD.top + halfH, FIELD.bottom - halfH);
+    }
+
+    this.fireCooldown -= dt;
+    if (p.regen > 0) return;
+    if (input.selfDestruct && this.phase === 'playing') {
+      this.killPlayer();
+      return;
+    }
+    if (this.warp) return;
+    // Nothing can be hit on the "round clear" screen, so shooting would only spoil the accuracy.
+    if (this.phase !== 'intro' && this.phase !== 'playing') return;
+    if (input.fire && this.fireCooldown <= 0 && this.playerShots.length < WEAPONS.maxBullets) {
+      this.fireCooldown = WEAPONS.fireInterval;
+      this.playerShots.push({
+        x: p.x,
+        y: p.y - halfH,
+        vx: 0,
+        vy: -WEAPONS.bulletSpeed,
+        ttl: 2,
+      });
+      this.roundStats.shots++;
+      this.totalStats.shots++;
+      this.emit({ type: 'shoot' });
+    }
+    if (input.phasor) this.firePhasor();
+  }
+
+  private firePhasor(): void {
+    const p = this.player;
+    const targets = this.enemies.filter((e) => e.visible && e.y > FIELD.top && this.inField(e.x));
+    if (this.inventory.phasors <= 0) {
+      this.emit({ type: 'noPhasor' });
+      return;
+    }
+    const [target] = targets.sort(
+      (a, b) => distanceSquared(a.x, a.y, p.x, p.y) - distanceSquared(b.x, b.y, p.x, p.y),
+    );
+    if (!target) return;
+
+    this.inventory.phasors--;
+    this.roundStats.phasors++;
+    this.totalStats.phasors++;
+    this.freeze = WEAPONS.phasorFreeze;
+    this.emit({
+      type: 'phasor',
+      x1: p.x,
+      y1: p.y - PLAYER.height / 2,
+      x2: target.x,
+      y2: target.y,
+    });
+    const isBoss = SPECIES[target.species].movement === 'boss';
+    this.damage(target, isBoss ? WEAPONS.phasorBossDamage : target.hp);
+  }
+
+  private inField(x: number): boolean {
+    return x > FIELD.left && x < FIELD.right;
+  }
+
+  private updateProjectiles(dt: number): void {
+    const advance = (shot: Projectile): boolean => {
+      shot.x += shot.vx * dt;
+      shot.y += shot.vy * dt;
+      shot.ttl -= dt;
+      return shot.ttl > 0 && this.inField(shot.x) && shot.y > FIELD.top && shot.y < FIELD.bottom;
+    };
+    this.playerShots = this.playerShots.filter(advance);
+    this.enemyShots = this.enemyShots.filter(advance);
+    this.shrapnel = this.shrapnel.filter(advance);
+  }
+
+  private updateIntro(): void {
+    for (const enemy of this.enemies) {
+      const entry = this.entries.get(enemy.id);
+      if (!entry) continue;
+      const progress = clamp((this.phaseTime - entry.delay) / ENTRY_SECONDS, 0, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      const swirl = Math.sin(progress * Math.PI) * 34;
+      enemy.x = entry.x + (enemy.homeX - entry.x) * eased;
+      enemy.y = entry.y + (enemy.homeY - entry.y) * eased - swirl;
+    }
+    if (this.phaseTime < TIMING.intro) return;
+
+    for (const enemy of this.enemies) {
+      if (!this.entries.has(enemy.id)) continue;
+      enemy.x = enemy.homeX;
+      enemy.y = enemy.homeY;
+    }
+    this.entries.clear();
+    this.phase = 'playing';
+    this.phaseTime = 0;
+    this.emit({ type: 'formationArrived' });
+  }
+
+  private updatePlaying(dt: number): void {
+    if (this.warp) {
+      this.updateWarp(dt);
+      return;
+    }
+    this.updateEnemies(dt);
+    this.updateAttacks(dt);
+    if (this.def.kind === 'survival') {
+      this.survivalLeft = Math.max(0, this.survivalLeft - dt);
+    }
+  }
+
+  private updateEnemies(dt: number): void {
+    this.diveCooldown -= dt;
+    let diver: Enemy | undefined;
+    if (
+      this.phase === 'playing' &&
+      this.diveCooldown <= 0 &&
+      this.enemies.filter((e) => e.mode === 'attacking').length < this.rules.maxDivers
+    ) {
+      const candidates = this.enemies.filter(
+        (e) => SPECIES[e.species].movement === 'dive' && e.mode === 'formation',
+      );
+      if (candidates.length > 0) diver = this.rng.pick(candidates);
+    }
+
+    const context: MovementContext = {
+      dt,
+      speed: this.rules.speed,
+      player: this.player,
+      rng: this.rng,
+      tryDive: (enemy) => {
+        if (enemy !== diver) return false;
+        this.diveCooldown = Math.max(0.5, 2.2 - this.round * 0.04);
+        this.emit({ type: 'dive' });
+        return true;
+      },
+    };
+    for (const enemy of this.enemies) {
+      enemy.age += dt;
+      enemy.flash = Math.max(0, enemy.flash - dt);
+      moveEnemy(enemy, SPECIES[enemy.species].movement, context);
+    }
+  }
+
+  private updateAttacks(dt: number): void {
+    const p = this.player;
+    const boss = this.def.kind === 'boss';
+
+    this.bursts = this.bursts.filter((burst) => {
+      burst.timer -= dt;
+      if (burst.timer > 0) return true;
+      const shooter = this.enemies.find((e) => e.id === burst.enemyId);
+      if (!shooter || !canShoot(shooter, p.y)) return false;
+      const speed = this.rules.bulletSpeed * 1.15;
+      this.enemyShots.push(
+        burst.aimed
+          ? aimedShot(shooter, p.x, p.y, speed)
+          : { x: shooter.x, y: shooter.y + shooter.halfH, vx: 0, vy: speed, ttl: 10 },
+      );
+      this.emit({ type: 'enemyShoot' });
+      burst.timer = 0.13;
+      return --burst.remaining > 0;
+    });
+
+    if (boss) this.spawnMinions(dt);
+
+    this.fireTimer -= dt;
+    if (this.fireTimer > 0 || !p.alive || p.regen > 0) return;
+    this.fireTimer = this.rules.fireInterval * this.rng.range(0.7, 1.3);
+    const limit = this.rules.maxEnemyBullets + (boss ? 6 : 0);
+    if (this.enemyShots.length >= limit) return;
+
+    const shooters = this.enemies.filter((e) => SPECIES[e.species].attack !== 'none');
+    const lead = shooters[0];
+    if (!lead) return;
+    const attack = SPECIES[lead.species].attack;
+    const plan = planAttack(attack, shooters, p, this.rules.bulletSpeed, this.rng, this.volley++);
+    if (plan.bullets.length === 0) return;
+    this.enemyShots.push(...plan.bullets);
+    if (plan.burst) {
+      this.bursts.push({ ...plan.burst, timer: 0.13, aimed: attack === 'boss' });
+    }
+    this.emit({ type: 'enemyShoot' });
+  }
+
+  private spawnMinions(dt: number): void {
+    this.minionTimer -= dt;
+    if (this.minionTimer > 0) return;
+    this.minionTimer = 3.5;
+    const boss = this.enemies.find((e) => SPECIES[e.species].movement === 'boss');
+    if (!boss || this.enemies.length > MAX_MINIONS) return;
+    this.spawn('amoebites', boss.x, boss.y + boss.halfH, this.enemies.length);
+  }
+
+  private updateWarp(dt: number): void {
+    const warp = this.warp!;
+    const p = this.player;
+    const { track } = warp;
+    const center = warpCenterAt(track, warp.distance);
+    const clearance = track.halfWidth - PLAYER.hitHalfWidth;
+
+    if (p.regen > 0 || p.invulnerable > 0 || this.invulnerableMode) {
+      // The tunnel waits while the ship reassembles and gently keeps it inside.
+      p.x = clamp(p.x, center - clearance, center + clearance);
+      if (p.regen > 0) return;
+    }
+    warp.distance += track.speed * dt;
+
+    if (!this.invulnerableMode && p.invulnerable === 0 && hitsWall(track, warp.distance, p.x)) {
+      this.killPlayer();
+      return;
+    }
+    if (warp.distance >= track.length) {
+      this.award(1300 + 100 * this.rng.int(0, 4), p.x, p.y - 14);
+      this.completeRound();
+    }
+  }
+
+  private resolveCollisions(): void {
+    this.playerShots = this.playerShots.filter((shot) => {
+      const target = this.enemies.find(
+        (e) => e.visible && overlaps(shot.x, shot.y, 1, 3, e.x, e.y, e.halfW, e.halfH),
+      );
+      if (!target) return true;
+      this.roundStats.hits++;
+      this.totalStats.hits++;
+      this.damage(target, 1);
+      return false;
+    });
+
+    const p = this.player;
+    const vulnerable =
+      this.phase === 'playing' &&
+      p.alive &&
+      p.regen === 0 &&
+      p.invulnerable === 0 &&
+      !this.invulnerableMode;
+    if (!vulnerable) return;
+
+    const touches = (x: number, y: number, halfW: number, halfH: number): boolean =>
+      overlaps(p.x, p.y, PLAYER.hitHalfWidth, PLAYER.hitHalfHeight, x, y, halfW, halfH);
+
+    if ([...this.enemyShots, ...this.shrapnel].some((s) => touches(s.x, s.y, 1, 1))) {
+      this.killPlayer();
+      return;
+    }
+    const rammed = this.enemies.find(
+      (e) => e.visible && touches(e.x, e.y, e.halfW * 0.75, e.halfH * 0.75),
+    );
+    if (rammed) {
+      if (SPECIES[rammed.species].movement !== 'boss') this.damage(rammed, rammed.hp);
+      this.killPlayer();
+    }
+  }
+
+  private damage(enemy: Enemy, amount: number): void {
+    enemy.hp -= amount;
+    enemy.flash = 0.09;
+    if (enemy.hp > 0) {
+      this.emit({ type: 'hit', x: enemy.x, y: enemy.y });
+      return;
+    }
+    this.destroy(enemy);
+  }
+
+  private destroy(enemy: Enemy): void {
+    const species = SPECIES[enemy.species];
+    const isBoss = species.movement === 'boss';
+    const color = species.palettes[enemy.palette]![0];
+    this.award(species.points, enemy.x, enemy.y);
+    this.emit({ type: 'explode', x: enemy.x, y: enemy.y, color, big: isBoss || species.hp > 1 });
+
+    if (species.volatile) this.scatterShrapnel(enemy.x, enemy.y);
+
+    const def = this.def;
+    if (def.kind === 'survival' && def.species === enemy.species) {
+      // Survival waves never run out: recycle the object above the field.
+      enemy.hp = species.hp;
+      placeFalling(enemy, this.rng, 60);
+      return;
+    }
+
+    this.enemies = this.enemies.filter((e) => e !== enemy);
+    if (species.splitsInto) {
+      for (const offset of [-7, 7]) {
+        const x = clamp(enemy.x + offset, FIELD.left + 5, FIELD.right - 5);
+        this.spawn(species.splitsInto, x, enemy.y, this.nextId);
+      }
+    }
+    if (isBoss) {
+      for (const minion of this.enemies) {
+        this.emit({ type: 'explode', x: minion.x, y: minion.y, color, big: false });
+      }
+      this.enemies = [];
+      this.enemyShots = [];
+      this.bursts = [];
+    }
+  }
+
+  private scatterShrapnel(x: number, y: number): void {
+    const offset = this.rng.range(0, Math.PI);
+    for (let i = 0; i < 5; i++) {
+      const angle = offset + (i / 5) * Math.PI * 2;
+      this.shrapnel.push({
+        x: x + Math.cos(angle) * 5,
+        y: y + Math.sin(angle) * 5,
+        vx: Math.cos(angle) * 48,
+        vy: Math.sin(angle) * 48,
+        ttl: 0.4,
+      });
+    }
+  }
+
+  private award(points: number, x: number, y: number): void {
+    const bonus = this.inventory.addScore(points);
+    this.emit({ type: 'score', x, y, value: points });
+    for (let i = 0; i < bonus; i++) this.emit({ type: 'extraShip' });
+  }
+
+  private killPlayer(): void {
+    const p = this.player;
+    this.emit({ type: 'playerDeath', x: p.x, y: p.y });
+    this.enemyShots = [];
+    this.shrapnel = [];
+    this.bursts = [];
+    if (!this.inventory.loseShip()) {
+      p.alive = false;
+      this.phase = 'dying';
+      this.phaseTime = 0;
+      return;
+    }
+    p.regen = PLAYER.regenSeconds;
+    p.invulnerable = 0;
+    if (this.warp) p.x = warpCenterAt(this.warp.track, this.warp.distance);
+    else p.y = PLAYER.spawnY;
+    this.emit({ type: 'regenerate', x: p.x, y: p.y });
+  }
+
+  private checkRoundClear(): void {
+    if (this.phase !== 'playing' || this.warp) return;
+    if (this.def.kind === 'survival') {
+      if (this.survivalLeft > 0) return;
+      for (const e of this.enemies) {
+        if (e.y > FIELD.top) {
+          const color = SPECIES[e.species].palettes[e.palette]![0];
+          this.emit({ type: 'explode', x: e.x, y: e.y, color, big: false });
+        }
+      }
+      this.enemies = [];
+    } else if (this.enemies.length > 0) {
+      return;
+    }
+    this.completeRound();
+  }
+
+  private completeRound(): void {
+    this.phase = 'clear';
+    this.phaseTime = 0;
+    this.enemyShots = [];
+    this.shrapnel = [];
+    this.bursts = [];
+    this.emit({ type: 'roundClear', round: this.round, kind: this.def.kind });
+  }
+
+  private advance(): void {
+    if (this.round >= TOTAL_ROUNDS) {
+      this.phase = 'victory';
+      this.emit({ type: 'victory' });
+      return;
+    }
+    this.startRound(this.round + 1);
+  }
+}

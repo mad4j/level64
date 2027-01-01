@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { MAX_HIGH_SCORES, ScoreBoard } from '../../src/data/scores';
+import { defaultSettings, loadSettings, saveSettings } from '../../src/data/settings';
+import { createStore } from '../../src/data/storage';
+import { TOTAL_ROUNDS } from '../../src/game/constants';
+
+const memoryStorage = (initial: Record<string, string> = {}): Storage => {
+  const data = new Map(Object.entries(initial));
+  return {
+    get length() {
+      return data.size;
+    },
+    clear: () => {
+      data.clear();
+    },
+    key: (index) => [...data.keys()][index] ?? null,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => {
+      data.set(key, value);
+    },
+    removeItem: (key) => {
+      data.delete(key);
+    },
+  };
+};
+
+const storeFor = (storage = memoryStorage()) => createStore(() => storage);
+
+describe('storage', () => {
+  it('ignores corrupted data and unavailable storage', () => {
+    expect(storeFor(memoryStorage({ key: '{oops' })).read('key')).toBeUndefined();
+
+    const blocked = createStore(() => {
+      throw new Error('SecurityError');
+    });
+    expect(blocked.read('key')).toBeUndefined();
+    expect(() => {
+      blocked.write('key', 1);
+    }).not.toThrow();
+  });
+});
+
+describe('score board', () => {
+  it('keeps only the best entries, sorted, with clean initials', () => {
+    const board = new ScoreBoard(storeFor());
+    for (let i = 1; i <= MAX_HIGH_SCORES + 2; i++) {
+      board.add({ name: 'm<d4j', score: i * 100, round: i });
+    }
+
+    const list = board.list();
+    expect(list).toHaveLength(MAX_HIGH_SCORES);
+    expect(list[0]).toEqual({ name: 'MD4', score: 1200, round: 12 });
+    expect(board.best()).toBe(1200);
+    expect(board.qualifies(300)).toBe(false);
+    expect(board.qualifies(301)).toBe(true);
+  });
+
+  it('never accepts an empty score and discards malformed entries', () => {
+    const board = new ScoreBoard(
+      storeFor(memoryStorage({ 'level64.scores': '[null, 3, {"name": "A"}]' })),
+    );
+    expect(board.list()).toEqual([]);
+    expect(board.qualifies(0)).toBe(false);
+  });
+
+  it('only moves the continue point forward, within the game', () => {
+    const board = new ScoreBoard(storeFor());
+    board.recordRound(9);
+    board.recordRound(3);
+    expect(board.reached()).toBe(9);
+    board.recordRound(999);
+    expect(board.reached()).toBe(TOTAL_ROUNDS);
+  });
+});
+
+describe('settings', () => {
+  it('round-trips and repairs invalid values', () => {
+    const store = storeFor();
+    saveSettings(store, { ...defaultSettings(['it-IT']), sound: false, volume: 9 });
+
+    const loaded = loadSettings(store, ['en-US']);
+    expect(loaded).toMatchObject({ sound: false, volume: 1, language: 'it' });
+
+    store.write('level64.settings', { volume: 'loud', language: 'xx' });
+    expect(loadSettings(store, ['en-US'])).toEqual(defaultSettings(['en-US']));
+  });
+});

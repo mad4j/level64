@@ -1,0 +1,453 @@
+:root {
+  --bg: #0b0221;
+  --cyan: #2ee6ff;
+  --magenta: #ff3df2;
+  --yellow: #ffe14d;
+  --text: #f4f6ff;
+  --panel: rgb(11 2 33 / 88%);
+  font-family: 'Press Start 2P', monospace;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background: radial-gradient(ellipse at center, #1c0748 0%, var(--bg) 70%);
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* The menu backdrop fades into the edges of the screen. */
+#app[data-screen='title'] {
+  background: linear-gradient(#05011a, #05010f);
+}
+
+#app[data-screen='title'] #screen {
+  box-shadow: none;
+}
+
+/* Portrait: playfield on top, thumb controls underneath. */
+#game {
+  display: grid;
+  grid-template: 'stage stage' minmax(0, 1fr) 'pause phasor' auto / auto 1fr;
+  height: 100%;
+  touch-action: none;
+}
+
+#stage {
+  grid-area: stage;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#screen {
+  display: block;
+  position: absolute;
+  box-shadow: 0 0 40px rgb(91 134 255 / 35%);
+}
+
+#stage {
+  position: relative;
+}
+
+#controls {
+  display: contents;
+}
+
+#btn-pause,
+#btn-phasor {
+  font: inherit;
+  color: var(--text);
+  border: 2px solid var(--cyan);
+  border-radius: 12px;
+  background: rgb(46 230 255 / 10%);
+  margin: 8px;
+  touch-action: none;
+}
+
+#btn-pause {
+  grid-area: pause;
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 14px;
+}
+
+#btn-phasor {
+  grid-area: phasor;
+  justify-self: end;
+  min-width: 170px;
+  min-height: 56px;
+  font-size: 12px;
+  text-transform: uppercase;
+  border-color: var(--yellow);
+  background: rgb(255 225 77 / 12%);
+}
+
+#btn-phasor:active {
+  background: var(--yellow);
+  color: var(--bg);
+}
+
+#app:not([data-screen='playing']) #controls > * {
+  visibility: hidden;
+}
+
+/* On phones keep the playfield up top, leaving room for the thumb below. */
+@media (orientation: portrait) and (pointer: coarse) {
+  #app:not([data-screen='title']) #stage {
+    align-items: flex-start;
+  }
+}
+
+/* Mouse and keyboard players do not need the big button. */
+@media (pointer: fine) {
+  #btn-phasor {
+    display: none;
+  }
+}
+
+/* Landscape: controls move beside the playfield. */
+@media (orientation: landscape) {
+  #game {
+    grid-template: 'pause stage phasor' minmax(0, 1fr) / minmax(72px, 1fr) minmax(0, auto) minmax(
+        72px,
+        1fr
+      );
+  }
+
+  #stage {
+    width: calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.75);
+    max-width: 100%;
+  }
+
+  #btn-pause {
+    align-self: start;
+    justify-self: start;
+  }
+
+  #btn-phasor {
+    align-self: end;
+    min-width: 0;
+    width: calc(100% - 16px);
+    max-width: 170px;
+    min-height: 96px;
+    font-size: 10px;
+  }
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-y: auto;
+  padding: 16px;
+  touch-action: pan-y;
+}
+
+#overlay:empty {
+  display: none;
+}
+
+#overlay > * {
+  margin: auto;
+  width: min(100%, 400px);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.logo {
+  font-size: clamp(30px, 10.5vmin, 52px);
+  line-height: 1.2;
+  font-weight: 400;
+  font-style: italic;
+  white-space: nowrap;
+  background: linear-gradient(
+    180deg,
+    #fff 5%,
+    var(--cyan) 35%,
+    #8a6bff 50%,
+    var(--magenta) 65%,
+    var(--yellow) 95%
+  );
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(3px 3px 0 #3a0a6e) drop-shadow(0 0 12px rgb(255 61 242 / 70%));
+  padding-right: 6px;
+}
+
+.tagline {
+  font-size: 9px;
+  color: var(--cyan);
+  /* A dark outline keeps it readable where it crosses the sun. */
+  text-shadow:
+    1px 1px 0 #05011a,
+    -1px -1px 0 #05011a,
+    1px -1px 0 #05011a,
+    -1px 1px 0 #05011a,
+    0 0 8px #05011a;
+  line-height: 1.6;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 300px);
+  margin-top: 12px;
+}
+
+.btn {
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--cyan);
+  border-radius: 6px;
+  padding: 11px 14px;
+  min-height: 44px;
+  cursor: pointer;
+  box-shadow:
+    0 0 10px rgb(46 230 255 / 35%),
+    inset 0 0 10px rgb(46 230 255 / 20%);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  outline: none;
+  background: var(--cyan);
+  color: var(--bg);
+}
+
+.btn.primary {
+  border-color: var(--magenta);
+  box-shadow:
+    0 0 12px rgb(255 61 242 / 55%),
+    inset 0 0 10px rgb(255 61 242 / 30%);
+}
+
+.btn.primary:hover,
+.btn.primary:focus-visible {
+  background: var(--magenta);
+}
+
+.btn.accent {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.btn.accent:hover,
+.btn.accent:focus-visible {
+  background: var(--yellow);
+  color: var(--bg);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--panel);
+  border: 2px solid var(--magenta);
+  border-radius: 10px;
+  padding: 20px 16px;
+  box-shadow: 0 0 24px rgb(255 61 242 / 40%);
+}
+
+.panel h2 {
+  font-size: 18px;
+  font-weight: 400;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--yellow);
+  text-shadow: 0 0 10px var(--yellow);
+  line-height: 1.5;
+}
+
+.panel p {
+  font-size: 9px;
+  line-height: 1.8;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 9px;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.row .toggle {
+  min-width: 76px;
+  min-height: 36px;
+  padding: 6px;
+}
+
+input[type='range'] {
+  width: 130px;
+  height: 32px;
+  accent-color: var(--magenta);
+}
+
+.scores {
+  list-style: none;
+  counter-reset: rank;
+  font-size: 10px;
+}
+
+.scores li {
+  display: grid;
+  grid-template-columns: 2.5em 1fr 1.4fr auto;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.scores li::before {
+  counter-increment: rank;
+  content: counter(rank) '.';
+  color: var(--cyan);
+}
+
+.scores li:first-child {
+  color: var(--yellow);
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stats strong {
+  font-weight: 400;
+  color: var(--cyan);
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.record label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.record input {
+  font: inherit;
+  font-size: 22px;
+  width: 5em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--yellow);
+  background: #000;
+  border: 2px solid var(--yellow);
+  border-radius: 6px;
+  padding: 8px 4px;
+  user-select: text;
+}
+
+.hint,
+.version {
+  font-size: 7px;
+  line-height: 1.8;
+  opacity: 0.65;
+}
+
+.blink {
+  color: var(--yellow);
+  animation: blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Scanlines, vignette and a faint flicker, like an old arcade tube. */
+#crt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+
+.crt #crt {
+  display: block;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2px,
+      rgb(0 0 0 / 22%) 3px,
+      transparent 4px
+    ),
+    radial-gradient(ellipse at center, transparent 62%, rgb(0 0 0 / 55%) 100%);
+}
+
+@media (max-height: 560px) {
+  .title {
+    gap: 6px;
+  }
+
+  .logo {
+    font-size: 28px;
+  }
+
+  .menu {
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .btn {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blink {
+    animation: none;
+  }
+}
