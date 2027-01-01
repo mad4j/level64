@@ -167,6 +167,10 @@ export class App {
       case 'victory':
         this.finish('victory');
         break;
+      case 'wizardDone':
+        this.show('title');
+        this.open('wizard');
+        break;
       default:
         break;
     }
@@ -187,7 +191,7 @@ export class App {
     this.renderer.reset();
     this.input.reset();
     this.history = [];
-    this.world.newGame(level, bonus);
+    this.world.newGame(level, bonus, wizard);
     this.show('playing');
     for (const event of this.world.drainEvents()) this.handle(event);
   }
@@ -237,7 +241,7 @@ export class App {
         ?.focus({ preventScroll: true });
     };
     // A held fire button must not skip the end-of-game screen by accident.
-    if (this.screen === 'over' || this.screen === 'victory') setTimeout(focus, 900);
+    if (['over', 'victory', 'wizard'].includes(this.screen)) setTimeout(focus, 900);
     else focus();
   }
 

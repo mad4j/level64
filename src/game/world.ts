@@ -77,7 +77,8 @@ export class World {
   private bursts: Burst[] = [];
   private nextId = 1;
   private tribute: LevelDef | null = null;
-  private tributesPlayed = 0;
+  /** A test run: a single level, then back to the level selector. */
+  private wizard = false;
   /** Seconds before the gem of this level appears; null once it has (or if there is none). */
   private gemDelay: number | null = null;
   private firstLevel = 1;
@@ -101,12 +102,19 @@ export class World {
     return this.tribute !== null;
   }
 
-  /** `bonus` starts from that tribute level instead, which is followed by `startLevel + 1`. */
-  newGame(startLevel = 1, bonus: number | null = null): void {
+  /**
+   * `bonus` starts from that tribute level instead, which is followed by `startLevel + 1`.
+   * A `wizard` run is fully armed and ends with the level it starts from.
+   */
+  newGame(startLevel = 1, bonus: number | null = null, wizard = false): void {
     this.inventory = new Inventory();
+    this.wizard = wizard;
+    if (wizard) {
+      this.inventory.spareShips = RULES.maxSpareShips;
+      this.inventory.phasors = RULES.maxPhasors;
+    }
     this.totalStats = emptyStats();
     this.firstLevel = startLevel;
-    this.tributesPlayed = bonus === null ? 0 : bonus + 1;
     this.events = [];
     this.player.x = PLAYER.spawnX;
     this.player.y = PLAYER.spawnY;
@@ -200,7 +208,8 @@ export class World {
         this.updateEnemies(dt);
         if (this.phaseTime >= TIMING.gameOverDelay) {
           // Losing the only life of a bonus level just moves on with the game.
-          if (this.bonus) {
+          // A wizard run goes back to the level selector instead.
+          if (this.bonus || this.wizard) {
             this.advance();
             return;
           }
@@ -675,13 +684,18 @@ export class World {
   }
 
   private advance(): void {
+    if (this.wizard) {
+      this.phase = 'over';
+      this.emit({ type: 'wizardDone' });
+      return;
+    }
     if (this.level >= TOTAL_LEVELS) {
       this.phase = 'victory';
       this.emit({ type: 'victory' });
       return;
     }
     if (!this.bonus && this.inventory.redeemGems()) {
-      this.startLevel(this.level, TRIBUTES[this.tributesPlayed++ % TRIBUTES.length]);
+      this.startLevel(this.level, this.rng.pick(TRIBUTES));
     } else {
       this.startLevel(this.level + 1);
     }

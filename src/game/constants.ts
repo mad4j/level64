@@ -43,7 +43,7 @@ export const RULES = {
   maxSpareShips: 9,
   maxPhasors: 9,
   /** Extra points for wiping out a bonus level. */
-  tributeClearBonus: 5000,
+  tributeClearBonus: 10_000,
   /** Gems needed to play a bonus level. */
   gemsPerBonus: 5,
 } as const;

@@ -18,6 +18,8 @@ export type MovementId =
   | 'pendulum'
   | 'hunter'
   | 'snake'
+  | 'crawl'
+  | 'float'
   | 'fall'
   | 'chase'
   | 'boss';
@@ -89,7 +91,10 @@ export type SpeciesId =
   | 'invaders'
   | 'raiders'
   | 'centipede'
-  | 'ghosts';
+  | 'ghosts'
+  | 'boulders'
+  | 'rocks'
+  | 'pebbles';
 
 export interface Species {
   readonly name: string;
@@ -196,5 +201,7 @@ export type GameEvent =
   | { type: 'levelStart'; level: number; kind: LevelDef['kind'] }
   | { type: 'formationArrived' }
   | { type: 'levelClear'; level: number; kind: LevelDef['kind'] }
+  /** A wizard run is over, whatever its outcome. */
+  | { type: 'wizardDone' }
   | { type: 'gameOver' }
   | { type: 'victory' };
