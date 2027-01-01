@@ -12,7 +12,7 @@ import {
 } from '../../src/game/constants';
 import { TRIBUTES } from '../../src/game/levels';
 import { SPECIES } from '../../src/game/species';
-import type { Enemy } from '../../src/game/types';
+import type { Enemy, InputFrame } from '../../src/game/types';
 import { World } from '../../src/game/world';
 import { botInput, idle, runUntil, STEP } from './helpers';
 
@@ -446,6 +446,38 @@ describe('trench bonus level', () => {
       shotFromBehind ||= world.enemyShots.some((s) => s.vx === 0 && s.vy < 0 && s.y > y);
     }
     expect(shotFromBehind).toBe(true);
+  });
+
+  it('keeps the pursuers in a wedge within the lower third of the field', () => {
+    const world = trench();
+    const pursuers = (): Enemy[] => world.enemies.filter((e) => e.species === 'interceptors');
+    const [left, middle, right] = pursuers();
+    expect(left!.y).toBe(right!.y);
+    expect(middle!.y).toBe(left!.y - TRENCH.lead);
+
+    // Fly all the way up and stay there.
+    for (let i = 0; i < 900; i++) {
+      world.update(STEP, { ...idle, moveY: -1 });
+      for (const e of pursuers()) {
+        expect(e.y - e.halfH).toBeGreaterThanOrEqual(TRENCH.ceiling);
+      }
+    }
+  });
+
+  it('now and then sends one pursuer closer, then takes it back', () => {
+    const world = trench();
+    const attackers = (): Enemy[] => world.enemies.filter((e) => e.mode === 'attacking');
+    const up = (): InputFrame => ({ ...idle, moveY: -1 });
+    expect(runUntil(world, () => attackers().length > 0, up, 10)).toBe(true);
+    expect(attackers()).toHaveLength(1);
+    const [attacker] = attackers();
+
+    expect(runUntil(world, () => attacker!.mode === 'returning', up, 5)).toBe(true);
+    expect(attacker!.y).toBeLessThan(TRENCH.station - TRENCH.lead - 10);
+
+    expect(runUntil(world, () => attacker!.mode === 'formation', up, 5)).toBe(true);
+    const line = TRENCH.station - (attacker!.index === 1 ? TRENCH.lead : 0);
+    expect(runUntil(world, () => Math.abs(attacker!.y - line) < 2, up, 1)).toBe(true);
   });
 
   it('fires at the ship from turrets on both sides', () => {
