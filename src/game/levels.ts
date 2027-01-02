@@ -128,16 +128,28 @@ export interface Difficulty {
   maxDivers: number;
 }
 
+/** Calculates all enemy difficulty settings for the given level. */
 export function difficulty(level: number): Difficulty {
-  // The curve is tuned over 42 steps and stretched to cover the whole game.
-  const step = 1 + ((level - 1) * 41) / (TOTAL_LEVELS - 1);
-  return {
-    speed: 1.35 + step * 0.011,
-    fireInterval: Math.max(0.4, 1.7 - step * 0.032),
+  // Every formula is relative to level 1, so the first level has step 0.
+  const step = level-1;
+
+  const difficulty = {
+    // The enemy movement speed increases by 5% per level.
+    speed: 1.0 + step * 0.05,
+    // Enemy firing becomes faster, down to a minimum interval of 0.4 seconds.
+    fireInterval: Math.max(0.4, 1.7 - step * 0.4),
+    // Each 6-level step allows up to one additional simultaneous enemy bullet, capped at 8.
     maxEnemyBullets: Math.min(8, 2 + Math.floor(step / 6)),
-    bulletSpeed: 100 + step * 1.55,
-    maxDivers: 1 + Math.floor(step / 13),
+    // Enemy bullets become slightly faster at every level.
+    bulletSpeed: 100 + step,
+    // Each 15-level step allows up to one additional diver enemy.
+    maxDivers: 1 + Math.floor(step / 15),
   };
+
+  console.log(`Difficulty step for level ${level}: ${step}`);
+  console.log(`Difficulty for level ${level}:`, difficulty);
+
+  return difficulty;
 }
 
 /** First level of the sector containing `level` (sectors are the blocks between warps). */
