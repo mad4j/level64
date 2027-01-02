@@ -156,3 +156,9 @@ export function difficulty(level: number): Difficulty {
 export function sectorStart(level: number): number {
   return Math.floor((level - 1) / WARP_EVERY) * WARP_EVERY + 1;
 }
+
+/** Level "continue" restarts from: the last warp up to `level`, or the first level. */
+export function checkpoint(level: number): number {
+  const warps = Math.floor(Math.min(level, TOTAL_LEVELS - 1) / WARP_EVERY);
+  return Math.max(1, warps * WARP_EVERY);
+}
