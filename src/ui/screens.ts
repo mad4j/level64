@@ -1,7 +1,7 @@
 import type { HighScore } from '../data/scores';
 import type { Settings } from '../data/settings';
 import { TOTAL_LEVELS } from '../game/constants';
-import { TRIBUTES } from '../game/levels';
+import { checkpoint, TRIBUTES } from '../game/levels';
 import { SPECIES } from '../game/species';
 import { LANGUAGES, type MessageKey, type Translate } from '../i18n';
 import type { PwaState } from '../pwa';
@@ -53,7 +53,7 @@ const WIZARD_TAPS = 5;
 
 const title: Builder = (ctx) => {
   const { t, pwa } = ctx;
-  const reached = ctx.reached();
+  const resume = checkpoint(ctx.reached());
   let taps = 0;
   const onVersionTap = (): void => {
     if (++taps === WIZARD_TAPS) ctx.open('wizard');
@@ -73,9 +73,9 @@ const title: Builder = (ctx) => {
         },
         'primary',
       ),
-      reached > 4 &&
-        button(t('menu.continue', { level: Math.floor((reached - 1) / 4) * 4 + 1 }), () => {
-          ctx.play(Math.floor((reached - 1) / 4) * 4 + 1);
+      resume > 1 &&
+        button(t('menu.continue', { level: resume }), () => {
+          ctx.play(resume);
         }),
       button(t('menu.scores'), () => {
         ctx.open('scores');

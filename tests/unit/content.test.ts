@@ -3,7 +3,7 @@ import { expandRows, SPRITES, type SpriteId } from '../../src/content/sprites';
 import { FIELD, TOTAL_LEVELS } from '../../src/game/constants';
 import { formationSlots } from '../../src/game/formations';
 import { Rng } from '../../src/engine/rng';
-import { LEVELS, sectorStart } from '../../src/game/levels';
+import { checkpoint, LEVELS, sectorStart } from '../../src/game/levels';
 import { SPECIES } from '../../src/game/species';
 import { World } from '../../src/game/world';
 import { botInput, runUntil } from './helpers';
@@ -52,6 +52,10 @@ describe('level table', () => {
 
   it('computes the first level of each sector', () => {
     expect([1, 8, 9, 64].map(sectorStart)).toEqual([1, 1, 9, 57]);
+  });
+
+  it('places the checkpoints on the warp levels', () => {
+    expect([1, 7, 8, 15, 16, 63, 64].map(checkpoint)).toEqual([1, 1, 8, 8, 16, 56, 56]);
   });
 });
 

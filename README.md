@@ -20,7 +20,7 @@ Fight through 64 levels, keeping your fleet alive and your score climbing.
 - **Limits:** up to 7 spare ships and 7 phasor charges. A ship earned beyond the limit is worth 500
   points, a charge 100.
 - **Progress:** a local top 10 signed with your initials. _Continue_ restarts from the last
-  checkpoint reached (levels 5, 9, 13 and so on).
+  warp tunnel reached (levels 8, 16, 24 and so on).
 - **Style:** pixel art, music and effects synthesised in real time, CRT filter, English and Italian
   interface.
 
