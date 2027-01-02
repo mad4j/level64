@@ -39,7 +39,7 @@ const en = {
   'options.resetDone': 'Data erased',
   'help.goal': 'Clear 64 levels. Every 8th level is a warp tunnel: do not touch the walls.',
   'help.tribute':
-    'A gem falls in every level but warps. Catch 5 for a bonus level: one life, points only, no ship is lost. Losing your ship loses your gems.',
+    'A gem falls in every level but warps. Catch 5 for a bonus level: one life, points only, but a ship lost there still counts. Losing your ship loses your gems.',
   'help.touch':
     'Touch: drag anywhere to fly. Tap PHASOR (or two fingers) to vaporise an enemy. With auto fire off, hold FIRE.',
   'help.keys':
@@ -121,7 +121,7 @@ const it: Record<MessageKey, string> = {
   'options.resetDone': 'Dati azzerati',
   'help.goal': 'Supera 64 livelli. Ogni ottavo livello è un tunnel warp: non toccare le pareti.',
   'help.tribute':
-    'In ogni livello non warp cade una gemma. Con 5 si gioca un livello bonus: una sola vita, solo punti, nessuna nave persa. Se la nave esplode, perdi le gemme.',
+    'In ogni livello non warp cade una gemma. Con 5 si gioca un livello bonus: una sola vita, solo punti, ma la nave persa conta comunque. Se la nave esplode, perdi le gemme.',
   'help.touch':
     'Touch: trascina ovunque per volare. Tocca PHASOR (o due dita) per disintegrare un nemico. Senza fuoco automatico, tieni premuto FUOCO.',
   'help.keys':

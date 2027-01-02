@@ -391,24 +391,41 @@ describe('World', () => {
   });
 
   it.each(TRIBUTES.map((def, i) => [i, def] as const))(
-    'costs no ship when tribute %i is lost, and moves on',
+    'costs a spare ship when tribute %i is lost, and moves on',
     (i, def) => {
       const level = (i + 1) * 8;
       const world = new World({ seed: 1 });
       world.newGame(level);
       world.startLevel(level, def);
       runUntil(world, () => world.phase === 'playing');
-      const { spareShips, phasors } = world.inventory;
+      const { spareShips } = world.inventory;
 
       world.update(STEP, { ...idle, selfDestruct: true });
       expect(world.player.alive).toBe(false);
       runUntil(world, () => !world.bonus);
 
       expect(world.level).toBe(level + 1);
-      expect(world.inventory.spareShips).toBe(spareShips);
-      expect(world.inventory.phasors).toBe(phasors + 1);
+      expect(world.inventory.spareShips).toBe(spareShips - 1);
+      // As for any lost ship, the charges start over, plus the one of the next level.
+      expect(world.inventory.phasors).toBe(RULES.startingPhasors + 1);
     },
   );
+
+  it('ends the game when the last ship is lost in a bonus level', () => {
+    const world = new World({ seed: 1 });
+    world.newGame(1, 0);
+    runUntil(world, () => world.phase === 'playing');
+    world.inventory.spareShips = 0;
+    world.update(STEP, { ...idle, selfDestruct: true });
+    const events: string[] = [];
+    for (let i = 0; i < 200; i++) {
+      world.update(STEP, idle);
+      events.push(...world.drainEvents().map((e) => e.type));
+    }
+    expect(events.filter((type) => type === 'gameOver')).toHaveLength(1);
+    expect(events).not.toContain('levelStart');
+    expect(world.phase).toBe('over');
+  });
 
   it.each(TRIBUTES.map((def, i) => [i, def] as const))('rewards clearing tribute %i', (_, def) => {
     const world = new World({ seed: 4, invulnerable: true });

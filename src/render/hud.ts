@@ -158,7 +158,12 @@ export class Hud {
         line(this.t('hud.percent', { n: percent }), 154, 6, NEON.yellow);
       }
     } else if (phase === 'dying') {
-      line(this.t(world.bonus ? 'hud.bonusOver' : 'hud.gameOver'), 128, 12, NEON.red);
+      line(
+        this.t(world.bonus && !world.lastShipLost ? 'hud.bonusOver' : 'hud.gameOver'),
+        128,
+        12,
+        NEON.red,
+      );
     }
   }
 }

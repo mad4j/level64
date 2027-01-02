@@ -14,8 +14,9 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   caso, fuori dal conteggio dei 64: un tributo ai classici arcade (Space Invaders, Galaga,
   Centipede, Pac-Man, Asteroids), _Game of Life_, omaggio all'automa di John Conway, oppure
   _Iron Trench_, omaggio alle battaglie spaziali del cinema.
-  È difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
-  azzerano quando l'astronave viene distrutta. In Centipede i funghi fermano i colpi finché non
+  È difficilissimo, con una sola vita; serve solo a fare punti. La nave persa nel livello bonus è
+  tolta dal totale (se era l'ultima, la partita finisce). Le gemme si azzerano quando l'astronave
+  viene distrutta. In Centipede i funghi fermano i colpi finché non
   vengono abbattuti e i segmenti si staccano rotolando verso l'astronave.
 - _Iron Trench_: si vola in un canalone, con tre intercettori in coda che sparano da dietro e le
   torrette che sparano dai lati; in fondo bisogna distruggere il reattore. Gli intercettori volano
@@ -23,7 +24,7 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   schermo; ogni tanto uno tenta di avvicinarsi e poi torna al suo posto. I colpi dell'astronave
   vanno solo in avanti: gli intercettori si eliminano con il phasor, ma chi viene abbattuto è
   rimpiazzato poco dopo.
-- _Game of Life_: i nemici sono le cellule di una colonia che ogni 0,3 secondi passa alla
+- _Game of Life_: i nemici sono le cellule di una colonia che ogni 0,2 secondi passa alla
   generazione successiva secondo le regole di Conway (alianti, lampeggiatori, una pulsar e forme
   stabili). Si vince quando non resta nessuna cellula viva.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica per ogni
