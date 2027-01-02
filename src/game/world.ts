@@ -88,6 +88,8 @@ export class World {
   inventory = new Inventory();
   levelStats = emptyStats();
   totalStats = emptyStats();
+  /** True once the ship was destroyed with no spare one left. */
+  lastShipLost = false;
   readonly player: PlayerState = {
     x: PLAYER.spawnX,
     y: PLAYER.spawnY,
@@ -145,6 +147,7 @@ export class World {
       this.inventory.phasors = RULES.maxPhasors;
     }
     this.totalStats = emptyStats();
+    this.lastShipLost = false;
     this.firstLevel = startLevel;
     this.events = [];
     this.player.x = PLAYER.spawnX;
@@ -253,9 +256,9 @@ export class World {
       case 'dying':
         this.updateEnemies(dt);
         if (this.phaseTime >= TIMING.gameOverDelay) {
-          // Losing the only life of a bonus level just moves on with the game.
-          // A wizard run goes back to the level selector instead.
-          if (this.bonus || this.wizard) {
+          // Losing the only life of a bonus level moves on with the game, unless it was the
+          // last ship. A wizard run goes back to the level selector instead.
+          if (this.wizard || (this.bonus && !this.lastShipLost)) {
             this.advance();
             return;
           }
@@ -884,7 +887,8 @@ export class World {
     this.shrapnel = [];
     this.bursts = [];
     this.inventory.gems = 0;
-    if (this.bonus || !this.inventory.loseShip()) {
+    this.lastShipLost = !this.inventory.loseShip();
+    if (this.bonus || this.lastShipLost) {
       p.alive = false;
       this.phase = 'dying';
       this.phaseTime = 0;
