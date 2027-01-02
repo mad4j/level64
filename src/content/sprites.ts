@@ -246,6 +246,11 @@ export const SPRITES = {
     ['....###', '...####', '..##---', '..#-o--', '..##---', '.+####+', '+.#####', '..##.##', '..#...#'],
     ['....###', '...####', '..##---', '..#--o-', '..##---', '..####+', '.+#####', '+.###.#', '...#..#'],
   ),
+  // The brood of the insect queen below, diving head first like her.
+  broodling: half(
+    ['...#', '+.##', '++--', '++##', '..+#', '.#o#', '.#..'],
+    ['...#', '..##', '..--', '.+##', '++.#', '+#o#', '#...'],
+  ),
   // An insect queen diving head first: stinger up, mandibles and antennae down.
   overlord: half(
     [

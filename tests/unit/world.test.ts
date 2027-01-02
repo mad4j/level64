@@ -43,6 +43,14 @@ describe('World', () => {
     expect(visited.size).toBe(TOTAL_LEVELS);
   });
 
+  it('releases broodlings from the Overlord', () => {
+    const world = new World({ seed: 1, invulnerable: true });
+    world.newGame(TOTAL_LEVELS);
+    const released = runUntil(world, () => world.enemies.length > 1, undefined, 30);
+    expect(released).toBe(true);
+    expect(world.enemies.map((e) => e.species)).toEqual(['overlord', 'broodlings']);
+  });
+
   it('ends the game once every ship is lost', () => {
     const world = playing();
     const destroy = (): void => {
@@ -399,40 +407,33 @@ describe('World', () => {
   });
 
   it.each(TRIBUTES.map((def, i) => [i, def] as const))(
-    'costs a spare ship when tribute %i is lost, and moves on',
+    'costs no ship when tribute %i is lost, and moves on',
     (i, def) => {
       const level = (i + 1) * 8;
       const world = new World({ seed: 1 });
       world.newGame(level);
       world.startLevel(level, def);
       runUntil(world, () => world.phase === 'playing');
-      const { spareShips } = world.inventory;
+      const { spareShips, phasors } = world.inventory;
 
       world.update(STEP, { ...idle, selfDestruct: true });
       expect(world.player.alive).toBe(false);
       runUntil(world, () => !world.bonus);
 
       expect(world.level).toBe(level + 1);
-      expect(world.inventory.spareShips).toBe(spareShips - 1);
-      // As for any lost ship, the charges start over, plus the one of the next level.
-      expect(world.inventory.phasors).toBe(RULES.startingPhasors + 1);
+      expect(world.inventory.spareShips).toBe(spareShips);
+      expect(world.inventory.phasors).toBe(phasors + 1);
     },
   );
 
-  it('ends the game when the last ship is lost in a bonus level', () => {
+  it('goes on with the game when a bonus level is lost with no spare ship', () => {
     const world = new World({ seed: 1 });
     world.newGame(1, 0);
     runUntil(world, () => world.phase === 'playing');
     world.inventory.spareShips = 0;
     world.update(STEP, { ...idle, selfDestruct: true });
-    const events: string[] = [];
-    for (let i = 0; i < 200; i++) {
-      world.update(STEP, idle);
-      events.push(...world.drainEvents().map((e) => e.type));
-    }
-    expect(events.filter((type) => type === 'gameOver')).toHaveLength(1);
-    expect(events).not.toContain('levelStart');
-    expect(world.phase).toBe('over');
+    runUntil(world, () => !world.bonus);
+    expect({ level: world.level, phase: world.phase }).toEqual({ level: 2, phase: 'intro' });
   });
 
   it.each(TRIBUTES.map((def, i) => [i, def] as const))('rewards clearing tribute %i', (_, def) => {

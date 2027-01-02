@@ -14,9 +14,8 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   caso, fuori dal conteggio dei 64: un tributo ai classici arcade (Space Invaders, Galaga,
   Centipede, Pac-Man, Asteroids), _Game of Life_, omaggio all'automa di John Conway, oppure
   _Iron Trench_, omaggio alle battaglie spaziali del cinema.
-  È difficilissimo, con una sola vita; serve solo a fare punti. La nave persa nel livello bonus è
-  tolta dal totale (se era l'ultima, la partita finisce). Le gemme si azzerano quando l'astronave
-  viene distrutta. In Centipede i funghi fermano i colpi finché non
+  È difficilissimo, con una sola vita e senza perdere navi; serve solo a fare punti. Le gemme si
+  azzerano quando l'astronave viene distrutta. In Centipede i funghi fermano i colpi finché non
   vengono abbattuti e i segmenti si staccano rotolando verso l'astronave.
 - _Iron Trench_: si vola in un canalone, con tre intercettori in coda che sparano da dietro e le
   torrette che sparano dai lati; in fondo bisogna distruggere il reattore. Gli intercettori volano
@@ -73,7 +72,7 @@ npm run icons      # rigenera le icone della PWA
 
 ### Struttura
 
-```
+```bash
 src/
   game/     simulazione deterministica a passo fisso, senza dipendenze dal DOM
   render/   disegno su canvas (sprite, sfondi, effetti, HUD)
