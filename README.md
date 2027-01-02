@@ -29,7 +29,7 @@ riprende lo schema di gioco con codice, grafica e suoni originali.
   stabili). Si vince quando non resta nessuna cellula viva.
 - La nave vola in tutte le direzioni; il **phasor** disintegra il bersaglio (una carica per ogni
   livello finito).
-- Nave extra ogni 4500 punti. Navi di scorta e cariche phasor arrivano al massimo a 7: una nave
+- Nave extra ogni 8000 punti. Navi di scorta e cariche phasor arrivano al massimo a 7: una nave
   guadagnata oltre il limite vale 500 punti, una carica 100.
 - Classifica locale e ripresa dal settore raggiunto.
 - Pixel art e audio sintetizzato in tempo reale, filtro CRT, interfaccia in italiano e inglese.
