@@ -131,7 +131,7 @@ export interface Difficulty {
 /** Calculates all enemy difficulty settings for the given level. */
 export function difficulty(level: number): Difficulty {
   // Every formula is relative to level 1, so the first level has step 0.
-  const step = level-1;
+  const step = level - 1;
 
   const difficulty = {
     // The enemy movement speed increases by 5% per level.
