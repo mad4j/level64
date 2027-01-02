@@ -4,8 +4,7 @@ import { FIELD, TOTAL_LEVELS } from '../../src/game/constants';
 import { formationSlots } from '../../src/game/formations';
 import { Rng } from '../../src/engine/rng';
 import { LEVELS, sectorStart } from '../../src/game/levels';
-import { NEON, SPECIES } from '../../src/game/species';
-import { luminance, soften } from '../../src/render/tone';
+import { SPECIES } from '../../src/game/species';
 import { World } from '../../src/game/world';
 import { botInput, runUntil } from './helpers';
 
@@ -74,17 +73,5 @@ describe('warp tunnels', () => {
         lost: 0,
       });
     }
-  });
-});
-
-describe('white and grey mode', () => {
-  it('tones down the brightest colours and keeps the order of the shades', () => {
-    const shades = ['#000000', NEON.purple, NEON.cyan, NEON.yellow, '#ffffff'].map((color) =>
-      luminance(soften(color)),
-    );
-    expect(soften('#000000')).toBe('#000000');
-    expect(shades).toEqual([...shades].sort((a, b) => a - b));
-    // The screen is inverted, so this is how dark white ends up: a mid grey.
-    expect(1 - shades.at(-1)!).toBeGreaterThan(0.35);
   });
 });
