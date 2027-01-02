@@ -32,6 +32,13 @@ function crawlRow(n: number): number {
 const ROLL_SPEED = 56;
 const REJOIN_SPEED = 150;
 
+/** Pull on the bouncing balls, and the upwards kick they get when they split. */
+const HOP_GRAVITY = 140;
+const HOP_KICK = 70;
+
+/** Speed that takes a ball back up from the floor: the bigger it is, the higher it goes. */
+const leapSpeed = (e: Enemy): number => Math.sqrt(2 * HOP_GRAVITY * (44 + e.halfH * 13));
+
 const ramp = (age: number): number => Math.min(1, age);
 const minX = (e: Enemy): number => FIELD.left + e.halfW;
 const maxX = (e: Enemy): number => FIELD.right - e.halfW;
@@ -86,6 +93,10 @@ export function initMovement(e: Enemy, movement: MovementId, rng: Rng, diagonal 
       e.vy = rng.sign() * rng.range(9, 24) * pace;
       break;
     }
+    case 'hop':
+      // Away from the middle, where the ship starts.
+      e.vx = (e.x < CENTER ? -1 : 1) * rng.range(26, 38);
+      break;
     case 'fall':
       e.vy = rng.range(34, 62);
       e.vx = diagonal ? rng.range(-30, 30) : 0;
@@ -93,6 +104,12 @@ export function initMovement(e: Enemy, movement: MovementId, rng: Rng, diagonal 
     default:
       break;
   }
+}
+
+/** Sends a freshly split ball off to one side (-1 left, 1 right). */
+export function launch(e: Enemy, direction: number): void {
+  e.vx = Math.abs(e.vx) * direction;
+  e.vy = -HOP_KICK;
 }
 
 /** Respawns a falling enemy somewhere above the field. */
@@ -325,6 +342,22 @@ const MOVERS: Record<MovementId, Mover> = {
     wrapX(e);
     if (e.y > FIELD.bottom + e.halfH) e.y = FIELD.top - e.halfH;
     else if (e.y < FIELD.top - e.halfH) e.y = FIELD.bottom + e.halfH;
+  },
+
+  /**
+   * A ball under gravity, which rebounds off the walls and always leaps as high from the
+   * floor. The level speed does not apply: it would make the bounces impossible to read.
+   */
+  hop(e, { dt }) {
+    e.vy += HOP_GRAVITY * dt;
+    e.x += e.vx * dt;
+    e.y += e.vy * dt;
+    bounceX(e);
+    const floor = FIELD.bottom - e.halfH;
+    if (e.y >= floor) {
+      e.y = floor;
+      e.vy = -leapSpeed(e);
+    }
   },
 
   fall(e, { dt, speed, rng }) {
