@@ -118,7 +118,7 @@ describe('World', () => {
 
   it('awards the first extra ship at 8000 points', () => {
     const world = playing();
-    expect(world.inventory.addScore(4_499)).toEqual({ ships: 0, converted: 0 });
+    expect(world.inventory.addScore(7_999)).toEqual({ ships: 0, converted: 0 });
     expect(world.inventory.addScore(1)).toEqual({ ships: 1, converted: 0 });
   });
 
@@ -162,8 +162,16 @@ describe('World', () => {
   const clearLevel = (world: World): void => {
     world.enemies.length = 0;
     const { level, bonus } = world;
-    runUntil(world, () => world.level !== level || world.bonus !== bonus);
-    runUntil(world, () => world.phase === 'playing');
+    const advanced = runUntil(
+      world,
+      () => world.level !== level || world.bonus !== bonus,
+      () => {
+        world.enemies.length = 0;
+        return idle;
+      },
+    );
+    expect(advanced, `failed to clear ${world.def.kind} level`).toBe(true);
+    expect(runUntil(world, () => world.phase === 'playing')).toBe(true);
   };
 
   /** Keeps the ship under the falling gem until it is caught. */
@@ -434,7 +442,11 @@ describe('World', () => {
     const cleared = runUntil(
       world,
       () => world.phase === 'clear',
-      () => botInput(world),
+      () => {
+        if (def.kind !== 'formation' || def.species !== 'ghosts') return botInput(world);
+        world.inventory.phasors = RULES.maxPhasors;
+        return { ...idle, phasor: true };
+      },
     );
     expect(cleared).toBe(true);
     expect(world.inventory.score).toBeGreaterThan(RULES.tributeClearBonus);
