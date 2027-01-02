@@ -6,7 +6,6 @@ import type { Translate } from '../i18n';
 import { Background } from './background';
 import { Effects } from './effects';
 import { Hud } from './hud';
-import { Sketch } from './sketch';
 import { SpriteCache } from './spriteCache';
 import { drawSprite, WorldView } from './worldView';
 
@@ -21,8 +20,6 @@ export class Renderer {
   private readonly effects: Effects;
   private readonly view: WorldView;
   private readonly hud: Hud;
-  private readonly sketch = new Sketch();
-  private mono = false;
   private scale = 1;
   private time = 0;
 
@@ -53,11 +50,6 @@ export class Renderer {
     this.sprites.setScale(this.scale);
   }
 
-  setMono(mono: boolean): void {
-    this.mono = mono;
-    this.sprites.setMono(mono);
-  }
-
   handle(event: GameEvent): void {
     this.effects.handle(event);
   }
@@ -82,15 +74,7 @@ export class Renderer {
     this.effects.update(dt);
 
     if (world) this.drawWorld(world, hiScore);
-    else {
-      this.drawTitle();
-      this.applySketch();
-    }
-  }
-
-  /** The hand-drawn look of the white & grey mode. Text drawn afterwards stays sharp. */
-  private applySketch(): void {
-    if (this.mono) this.sketch.apply(this.ctx, this.scale);
+    else this.drawTitle();
   }
 
   private drawWorld(world: World, hiScore: number): void {
@@ -106,7 +90,6 @@ export class Renderer {
     this.effects.draw(ctx);
     ctx.restore();
     this.hud.drawFrame(ctx);
-    this.applySketch();
     this.hud.draw(ctx, world, hiScore, scale);
   }
 

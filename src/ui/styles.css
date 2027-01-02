@@ -32,27 +32,6 @@ body {
   background: radial-gradient(ellipse at center, #1c0748 0%, var(--bg) 70%);
 }
 
-/* White background and shades of grey: the whole neon look, desaturated and inverted. */
-.mono {
-  background: #fff;
-}
-
-.mono body {
-  filter: grayscale(1) invert(1);
-}
-
-/* Uneven corners and a second stroke make the boxes look drawn by hand. */
-.mono :is(.btn, .panel, .record input, #btn-pause, #btn-phasor, #btn-fire) {
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  outline: 1px solid var(--text);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.mono :is(.btn, .record input):focus-visible {
-  outline-width: 3px;
-}
-
 #app {
   position: fixed;
   inset: 0;

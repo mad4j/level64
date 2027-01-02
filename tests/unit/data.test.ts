@@ -101,10 +101,10 @@ describe('score board', () => {
 describe('settings', () => {
   it('round-trips and repairs invalid values', () => {
     const store = storeFor();
-    saveSettings(store, { ...defaultSettings(['it-IT']), sound: false, mono: true, volume: 9 });
+    saveSettings(store, { ...defaultSettings(['it-IT']), sound: false, volume: 9 });
 
     const loaded = loadSettings(store, ['en-US']);
-    expect(loaded).toMatchObject({ sound: false, mono: true, volume: 1, language: 'it' });
+    expect(loaded).toMatchObject({ sound: false, volume: 1, language: 'it' });
 
     store.write('level64.settings', { volume: 'loud', language: 'xx' });
     expect(loadSettings(store, ['en-US'])).toEqual(defaultSettings(['en-US']));

@@ -10,22 +10,3 @@ const toHex = (rgb: number[]): string =>
 
 export const mix = (hex: string, target: number, amount: number): string =>
   toHex(channels(hex).map((c) => c + (target - c) * amount));
-
-/** Brightness (0..1) as computed by the CSS `grayscale` filter. */
-export const luminance = (hex: string): number => {
-  const [r, g, b] = channels(hex) as [number, number, number];
-  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-};
-
-const KNEE = 0.4;
-
-/**
- * Compresses the highlights, which would otherwise turn almost black once the
- * screen is inverted. The order of the shades is preserved.
- */
-export const soften = (hex: string): string => {
-  const light = luminance(hex);
-  if (light <= KNEE) return hex;
-  const scale = (KNEE + (light - KNEE) * 0.35) / light;
-  return toHex(channels(hex).map((c) => c * scale));
-};

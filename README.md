@@ -66,7 +66,7 @@ The game supports keyboard, mouse, touch and gamepad.
 Available from the title screen and the pause menu, and saved in the browser.
 
 - **Audio:** sound effects, music and volume.
-- **Display:** CRT filter, and _White & grey_, a white background with a hand-drawn look.
+- **Display:** CRT filter.
 - **Feel:** vibration, auto fire and touch sensitivity.
 - **Language:** English or Italian, initially chosen from the browser's preferences.
 - **Reset data:** erases high scores, level reached and settings, after a second press to confirm.

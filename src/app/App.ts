@@ -311,13 +311,10 @@ export class App {
   }
 
   private applySettings(): void {
-    const { volume, sound, music, crt, mono, language } = this.settings;
+    const { volume, sound, music, crt, language } = this.settings;
     this.synth.configure({ volume, sound, music });
     this.root.classList.toggle('crt', crt);
     this.root.classList.toggle('manual-fire', !this.settings.autoFire);
-    this.renderer.setMono(mono);
-    document.documentElement.classList.toggle('mono', mono);
-    query('meta[name="theme-color"]').setAttribute('content', mono ? '#ffffff' : '#0b0221');
     document.documentElement.lang = language;
     query('#btn-phasor').textContent = `⚡ ${this.t('touch.phasor')}`;
     query('#btn-fire').textContent = this.t('touch.fire');

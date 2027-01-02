@@ -55,16 +55,6 @@ test('remembers the options', async ({ page }) => {
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('switches to the white and grey mode and remembers it', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Options' }).click();
-  await page.locator('[data-option="mono"]').click();
-  await expect(page.locator('html')).toHaveClass('mono');
-
-  await page.reload();
-  await expect(page.locator('html')).toHaveClass('mono');
-});
-
 test('resets the stored data after a confirmation', async ({ page }) => {
   await page.goto('./');
   await page.evaluate(() => {
@@ -72,14 +62,15 @@ test('resets the stored data after a confirmation', async ({ page }) => {
     localStorage.setItem('level64.progress', '9');
   });
   await page.getByRole('button', { name: 'Options' }).click();
-  await page.locator('[data-option="mono"]').click();
+  const sound = page.locator('[data-option="sound"]');
+  await sound.click();
 
   const reset = page.locator('[data-option="reset"]');
   await reset.click();
-  await expect(page.locator('html')).toHaveClass('mono');
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await reset.click();
   await expect(reset).toHaveText('Data erased');
-  await expect(page.locator('html')).not.toHaveClass('mono');
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
   const keys = await page.evaluate(() => [
     localStorage.getItem('level64.scores'),
     localStorage.getItem('level64.progress'),

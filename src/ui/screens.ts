@@ -119,7 +119,7 @@ const options: Builder = (ctx) => {
   const { t, settings, change } = ctx;
   const toggle = (
     label: MessageKey,
-    key: 'sound' | 'music' | 'crt' | 'mono' | 'vibration' | 'autoFire',
+    key: 'sound' | 'music' | 'crt' | 'vibration' | 'autoFire',
   ): HTMLElement => {
     const control = button(
       t(settings[key] ? 'options.on' : 'options.off'),
@@ -162,7 +162,7 @@ const options: Builder = (ctx) => {
     toggle('options.music', 'music'),
     slider('options.volume', 'volume', 0, 1),
     toggle('options.crt', 'crt'),
-    toggle('options.mono', 'mono'),
+
     toggle('options.vibration', 'vibration'),
     toggle('options.autoFire', 'autoFire'),
     slider('options.sensitivity', 'sensitivity', 0.75, 2),
