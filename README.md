@@ -73,7 +73,7 @@ npm run icons      # rigenera le icone della PWA
 
 ### Struttura
 
-```
+``` bash
 src/
   game/     simulazione deterministica a passo fisso, senza dipendenze dal DOM
   render/   disegno su canvas (sprite, sfondi, effetti, HUD)
