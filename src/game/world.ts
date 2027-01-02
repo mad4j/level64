@@ -19,7 +19,7 @@ import { formationSlots } from './formations';
 import { Inventory } from './inventory';
 import { difficulty, levelDef, TRIBUTES, type Difficulty } from './levels';
 import { nextGeneration, seedColony } from './life';
-import { initMovement, moveEnemy, placeFalling, type MovementContext } from './movement';
+import { initMovement, launch, moveEnemy, placeFalling, type MovementContext } from './movement';
 import { NEON, SPECIES } from './species';
 import type {
   Enemy,
@@ -292,6 +292,8 @@ export class World {
         enemy.visible = false;
         return;
       }
+      // Balls do not fly in: they hang in their place until the level starts.
+      if (SPECIES[def.species].movement === 'hop') return;
       const side = i % 2 === 0 ? -1 : 1;
       const entry = {
         x: WORLD_WIDTH / 2 + side * (WORLD_WIDTH / 2 + 20),
@@ -423,7 +425,7 @@ export class World {
   private firePhasor(): void {
     const p = this.player;
     const targets = this.enemies.filter(
-      (e) => e.visible && e.y > FIELD.top && e.y < FIELD.bottom && this.inField(e.x),
+      (e) => this.targetable(e) && e.y > FIELD.top && e.y < FIELD.bottom && this.inField(e.x),
     );
     if (this.inventory.phasors <= 0) {
       this.emit({ type: 'noPhasor' });
@@ -447,6 +449,11 @@ export class World {
     });
     const { armoured } = SPECIES[target.species];
     this.damage(target, armoured ? WEAPONS.phasorBossDamage : target.hp);
+  }
+
+  /** Balls still hanging before the level starts are out of reach of the guns. */
+  private targetable(e: Enemy): boolean {
+    return e.visible && (this.phase !== 'intro' || SPECIES[e.species].movement !== 'hop');
   }
 
   private inField(x: number): boolean {
@@ -756,7 +763,7 @@ export class World {
   private resolveCollisions(): void {
     this.playerShots = this.playerShots.filter((shot) => {
       const target = this.enemies.find(
-        (e) => e.visible && overlaps(shot.x, shot.y, 1, 3, e.x, e.y, e.halfW, e.halfH),
+        (e) => this.targetable(e) && overlaps(shot.x, shot.y, 1, 3, e.x, e.y, e.halfW, e.halfH),
       );
       if (!target) return !this.hitObstacle(shot);
       this.levelStats.hits++;
@@ -837,7 +844,11 @@ export class World {
     if (species.splitsInto) {
       for (const offset of [-7, 7]) {
         const x = clamp(enemy.x + offset, FIELD.left + 5, FIELD.right - 5);
-        this.spawn(species.splitsInto, x, enemy.y, this.nextId);
+        const piece = this.spawn(species.splitsInto, x, enemy.y, this.nextId);
+        if (SPECIES[piece.species].movement === 'hop') {
+          launch(piece, Math.sign(offset));
+          piece.palette = enemy.palette;
+        }
       }
     }
     if (isBoss) {

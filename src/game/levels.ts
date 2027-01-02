@@ -118,6 +118,7 @@ export const TRIBUTES: readonly LevelDef[] = [
   formation('boulders', 'scatter', 6),
   { kind: 'trench', species: 'reactor', seconds: 24 },
   { kind: 'life', species: 'cells' },
+  formation('bubbles', 'columns', 4),
 ];
 
 export interface Difficulty {

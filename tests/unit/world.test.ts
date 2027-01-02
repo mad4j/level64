@@ -341,6 +341,68 @@ describe('World', () => {
     expect(destroyed).toEqual({ boulders: large, rocks: large * 2, pebbles: large * 4 });
   });
 
+  const startPang = (): World => {
+    const world = new World({ seed: 1, invulnerable: true });
+    const pang = TRIBUTES.findIndex((d) => 'species' in d && d.species === 'bubbles');
+    world.newGame(1, pang);
+    runUntil(world, () => world.phase === 'playing');
+    return world;
+  };
+
+  it('hangs the Pang balls on screen before the level starts, out of reach of the guns', () => {
+    const world = new World({ seed: 1, invulnerable: true });
+    world.newGame(
+      1,
+      TRIBUTES.findIndex((d) => 'species' in d && d.species === 'bubbles'),
+    );
+    const places = (): number[][] => world.enemies.map((e) => [e.x, e.y]);
+    const start = places();
+    expect(start).toHaveLength(4);
+    for (const e of world.enemies) {
+      expect(e.x - e.halfW).toBeGreaterThan(FIELD.left);
+      expect(e.x + e.halfW).toBeLessThan(FIELD.right);
+      expect(e.y - e.halfH).toBeGreaterThan(FIELD.top);
+    }
+    while (world.phase === 'intro') {
+      expect(places()).toEqual(start);
+      world.update(STEP, { ...idle, fire: true, phasor: true });
+    }
+    expect(world.inventory.phasors).toBe(RULES.startingPhasors);
+  });
+
+  it('bounces the Pang balls off the floor, always to the same height', () => {
+    const world = startPang();
+    const ball = world.enemies[0]!;
+    const peaks: number[] = [];
+    let lowest = 0;
+    let rising = false;
+    for (let i = 0; i < 900; i++) {
+      const before = ball.y;
+      world.update(STEP, idle);
+      lowest = Math.max(lowest, ball.y);
+      if (rising && ball.y > before) peaks.push(before);
+      rising = ball.y < before;
+    }
+    expect(lowest).toBe(FIELD.bottom - ball.halfH);
+    expect(peaks.length).toBeGreaterThan(2);
+    expect(Math.max(...peaks) - Math.min(...peaks)).toBeLessThan(3);
+  });
+
+  it('splits a Pang ball into two smaller ones flying apart, of the same colour', () => {
+    const world = startPang();
+    const ball = world.enemies[0]!;
+    world.enemies = [ball];
+    ball.x = 96;
+    ball.y = 100;
+    world.update(STEP, { ...idle, phasor: true });
+    const [left, right] = world.enemies;
+    expect(world.enemies.map((e) => e.species)).toEqual(['bubblets', 'bubblets']);
+    expect([left!.palette, right!.palette]).toEqual([ball.palette, ball.palette]);
+    expect(left!.vx).toBeLessThan(0);
+    expect(right!.vx).toBeGreaterThan(0);
+    expect(Math.max(left!.vy, right!.vy)).toBeLessThan(0);
+  });
+
   it('walks the centipede row by row, unlike the vipers', () => {
     const world = new World({ seed: 1, invulnerable: true });
     const centipede = TRIBUTES.findIndex((d) => 'species' in d && d.species === 'centipede');
@@ -408,8 +470,9 @@ describe('World', () => {
 
   it.each(TRIBUTES.map((def, i) => [i, def] as const))(
     'costs no ship when tribute %i is lost, and moves on',
-    (i, def) => {
-      const level = (i + 1) * 8;
+    (_, def) => {
+      // A warp level, and never the last level of the game, however many tributes there are.
+      const level = 8;
       const world = new World({ seed: 1 });
       world.newGame(level);
       world.startLevel(level, def);

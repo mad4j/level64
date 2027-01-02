@@ -39,6 +39,7 @@ points, with 1000 extra for clearing it. Destroying your ship loses the gems col
 | Asteroids      | Drifting boulders split into rocks, and rocks into pebbles.                            |
 | Game of Life   | A colony of cells evolves by John Conway's rules every 0.2 seconds: wipe it out.       |
 | Iron Trench    | A canyon run between turrets, chased by interceptors: destroy the reactor at the end.  |
+| Pang           | Big bubbles bounce under gravity and split in two when shot, twice over.               |
 
 In _Iron Trench_, a tribute to cinema space battles, the three interceptors stay behind the ship,
 where only the phasor can hit them; a destroyed one is soon replaced.
