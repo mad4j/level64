@@ -593,7 +593,7 @@ export class World {
     this.minionTimer = 3.5;
     const boss = this.enemies.find((e) => SPECIES[e.species].movement === 'boss');
     if (!boss || this.enemies.length > MAX_MINIONS) return;
-    this.spawn('amoebites', boss.x, boss.y + boss.halfH, this.enemies.length);
+    this.spawn('broodlings', boss.x, boss.y + boss.halfH, this.enemies.length);
   }
 
   private updateWarp(dt: number): void {

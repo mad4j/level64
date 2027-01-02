@@ -90,6 +90,7 @@ export type SpeciesId =
   | 'masks'
   | 'flares'
   | 'reapers'
+  | 'broodlings'
   | 'overlord'
   | 'invaders'
   | 'raiders'

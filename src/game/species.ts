@@ -666,6 +666,15 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
     points: 35,
     hp: 2,
   },
+  broodlings: {
+    name: 'BROODLINGS',
+    sprite: 'broodling',
+    palettes: [[green, white]],
+    movement: 'swarm',
+    attack: 'none',
+    points: 10,
+    hp: 1,
+  },
   overlord: {
     name: 'THE OVERLORD',
     sprite: 'overlord',

@@ -43,6 +43,14 @@ describe('World', () => {
     expect(visited.size).toBe(TOTAL_LEVELS);
   });
 
+  it('releases broodlings from the Overlord', () => {
+    const world = new World({ seed: 1, invulnerable: true });
+    world.newGame(TOTAL_LEVELS);
+    const released = runUntil(world, () => world.enemies.length > 1, undefined, 30);
+    expect(released).toBe(true);
+    expect(world.enemies.map((e) => e.species)).toEqual(['overlord', 'broodlings']);
+  });
+
   it('ends the game once every ship is lost', () => {
     const world = playing();
     const destroy = (): void => {
